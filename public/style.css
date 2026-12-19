@@ -138,15 +138,20 @@ details[open] summary{margin-bottom:.85em}
 #toast:not(:empty){z-index:9;position:fixed;left:50%;transform:translateX(-50%);bottom:25px;background:var(--ink);color:var(--paper);padding:.8em 1.4em;border-radius:12px;width:max-content;max-width:95%;box-shadow:0 4px 30px #0002}
 [data-view=test] .scene,[data-view=invalid] .scene{opacity:.52}
 .test-wrap{margin:0 auto;text-align:center;max-width:830px;width:86%;padding:clamp(48px,8vh,100px) 0 140px}
+/* Distribute the room left after the header and question. Allow taller content to scroll. */
+[data-view=test]{display:flex;flex-direction:column;min-height:100svh}
+[data-view=test] main{flex:1;display:grid;grid-template-rows:minmax(10px,2fr) auto minmax(15px,3fr)}
+[data-view=test] .test-wrap{grid-row:2;padding:0;--test-space:clamp(6px,4svh - 16px,24px)}
 .test-bar>span{font-weight:bold}
 progress{width:100%;height:5px;background:var(--line);border:none;display:block;border-radius:10px;margin-top:.8rem;overflow:hidden;accent-color:var(--solid)}
 progress::-webkit-progress-bar{background:transparent}
 progress::-webkit-progress-value{background:var(--solid)}
 progress::-moz-progress-bar{background:var(--solid)}
-.question{margin:clamp(38px,7vh,80px) auto 3.5rem}
+.question{margin:calc(3 * var(--test-space)) auto calc(2.5 * var(--test-space))}
 .question .eyebrow{justify-content:center}
 .question .eyebrow:before{display:none}
-.question h1{font-size:clamp(1.85rem,3.1vw,2.7rem);line-height:1.24;min-height:3.75em;display:flex;align-items:center;justify-content:center;text-wrap:balance;margin: .55em 0 .4em;letter-spacing:-.035em}
+.question h1{font-size:clamp(1.85rem,min(3.1vw,5svh),2.7rem);line-height:1.24;min-height:3.75em;display:flex;align-items:center;justify-content:center;text-wrap:balance;margin: .55em 0 .4em;letter-spacing:-.035em}
+.question .scale{margin-top:calc(1.5 * var(--test-space))}
 .scale{display:flex;align-items:flex-start;justify-content:space-between;gap:6px;margin:2.2rem auto 0;max-width:710px;position:relative}
 .scale:before{content:'';position:absolute;left:10%;right:10%;top:30px;height:1px;background:var(--line)}
 .scale button{position:relative;flex:1;display:flex;align-items:center;flex-direction:column;gap:13px}
@@ -154,9 +159,9 @@ progress::-moz-progress-bar{background:var(--solid)}
 .scale button:hover span{background:var(--wash);box-shadow:0 0 0 5px var(--wash)}
 .scale button[aria-pressed=true] span{background:var(--solid);color:var(--on)}
 .scale small{font-size:.94rem;line-height:1.42;max-width:92px;color:var(--dim);text-wrap:balance}
-.test-foot{border-top:1px solid var(--line);padding-top:22px}
+.test-foot{border-top:1px solid var(--line);padding-top:var(--test-space)}
 .test-foot .secondary{min-width:104px}
-.key-hint{margin-top:24px}
+.key-hint{margin-top:var(--test-space)}
 [data-view=review] .scene,[data-view=report] .scene{display:none}
 .paper-width{width:min(86%,1150px);margin:auto}
 .review{padding:4rem 0 8rem;max-width:960px}
@@ -329,7 +334,7 @@ blockquote{font-size:1.5rem;font-style:italic;line-height:1.48;border-left:2px s
   .test-wrap{padding:35px 0 115px}
   .test-bar,.link{font-size:.9rem}
   .test-foot .secondary{min-width:78px}
-  .question{margin:2.5rem 0}
+  .question{margin:min(2.5rem,2.5 * var(--test-space)) 0}
   .question h1{font-size:clamp(1.5rem,5.8vw,2rem);min-height:5.3em}
   .question p{text-wrap:balance}
   .scale{gap:3px}

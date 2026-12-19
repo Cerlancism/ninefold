@@ -58,6 +58,18 @@ test('plain report URLs preview the type, wing and optional name for both test l
   }
 })
 
+test('social descriptions describe the type without addressing the reader',()=>{
+  for(const type of types){
+    const route=routeFor('f',type,type%9+1)
+    const card=meta(route)
+    assert.ok(profiles[type].preview)
+    assert.equal(card.openGraph.description,'Enneagram report · '+profiles[type].preview)
+    assert.doesNotMatch(card.openGraph.description,/\b(?:you|your|yours|yourself)\b/i)
+    assert.equal(card.twitter.description,card.openGraph.description)
+    assert.equal(meta({...route,tester:''}).description,card.description)
+  }
+})
+
 test('asset origins respect explicit configuration and deployment environments',()=>{
   const env={VERCEL_URL:'staging.example.org',VERCEL_PROJECT_PRODUCTION_URL:'app.example.org'}
   assert.equal(siteOrigin(env).host,env.VERCEL_URL)
