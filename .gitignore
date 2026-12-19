@@ -1,0 +1,14 @@
+.DS_Store
+node_modules/
+*.pdf
+*.csv
+.env*
+private*
+*.log
+*.tar.gz
+*.tar
+*.zip
+
+.next/
+.vercel/
+coverage/
