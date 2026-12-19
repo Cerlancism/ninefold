@@ -57,11 +57,14 @@ nav{gap:clamp(22px,3vw,50px)}
 #theme{position:relative;margin-right:-9px}
 #theme:before{position:absolute;content:'';width:1px;height:23px;top:9px;left:-1.5vw;background:var(--line)}
 #menu{display:none}
-.scene,.report-hero:before{position:absolute;z-index:-1;inset:0;pointer-events:none;background:
+/* Keep the artwork proportional. The shallow report banner frames the ridge above the lake. */
+.scene,.report-hero:before{position:absolute;z-index:-1;inset:0;pointer-events:none;
+  --landscape:url('./landscape.webp') var(--framing,70% 90%/cover) no-repeat;
+  background:
   linear-gradient(90deg,rgba(var(--sky),.45),rgba(var(--sky),.14) 54%,rgba(var(--sky),.02)),
   linear-gradient(180deg,rgba(var(--sky),.72),rgba(var(--sky),.45) 48%,rgba(var(--sky),.06) 85%),
-  url('./landscape.webp') center bottom/100% 100% no-repeat}
-.dark .scene,.dark .report-hero:before{background:linear-gradient(180deg,#0b211dfe,#0d2721ef 47%,#0a2922b3),url('./landscape.webp') center bottom/100% 100%}
+  var(--landscape)}
+.dark .scene,.dark .report-hero:before{background:linear-gradient(180deg,#0b211dfe,#0d2721ef 47%,#0a2922b3),var(--landscape)}
 .landing{display:grid;grid-template-columns:1fr 1.03fr;column-gap:5.5%;align-items:center;min-height:calc(100svh - clamp(78px,10.5vh,106px))}
 /* Share spare height above and below the content, leaving more room for the landscape. */
 @media(min-width:761px){
@@ -186,7 +189,7 @@ select{width:auto;appearance:none;padding-right:39px;background-image:url("data:
 .report-name{display:flex;gap:.8rem;align-items:center;flex-wrap:wrap;margin-top:1rem;font-size:1.08rem;overflow-wrap:anywhere}
 .report-name button{font-size:.9rem}
 .report-hero{position:relative;isolation:isolate}
-.report-hero:before{content:'';opacity:.7;mask-image:linear-gradient(transparent,#000 25%,#000 85%,transparent)}
+.report-hero:before{content:'';--framing:78% 75%/cover;opacity:.7;mask-image:linear-gradient(transparent,#000 25%,#000 85%,transparent)}
 .report-head{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);align-items:center;gap:3%;padding:2.5rem 0 3rem}
 .report-head .wheel{max-width:360px;justify-self:end}
 .report-head h1{margin:.2em 0}
@@ -301,9 +304,8 @@ blockquote{font-size:1.5rem;font-style:italic;line-height:1.48;border-left:2px s
   .choice{padding:16px 14px}
   .badge{width:36px;height:29px;margin-bottom:11px}
   .illustration{width:min(100%,415px)}
-  .scene{background-size:100% 100%,100% 100%,auto 73%;background-position:center,center,70% bottom;background-color:#fff3dd}
-  [data-view=home] .scene{background:linear-gradient(180deg,var(--paper),rgba(var(--sky),.76) 38%,rgba(var(--sky),.15)),url('./landscape.webp') 70% bottom/auto 80% no-repeat}
-  .dark [data-view=home] .scene{background:linear-gradient(180deg,#102923,#102923f9 36%,#1029239c),url('./landscape.webp') 70% bottom/auto 80% no-repeat}
+  [data-view=home] .scene{--framing:70% bottom/auto 80%;background:linear-gradient(180deg,var(--paper),rgba(var(--sky),.76) 38%,rgba(var(--sky),.15)),var(--landscape)}
+  .dark [data-view=home] .scene{background:linear-gradient(180deg,#102923,#102923f9 36%,#1029239c),var(--landscape)}
   .safe{margin:12px auto 0;line-height:1.45;text-wrap:balance}
   .primary.start{min-height:52px}
   .report-head{display:block;padding:2.1rem 0 2rem}
