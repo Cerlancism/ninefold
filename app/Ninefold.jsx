@@ -7,18 +7,25 @@ import {cleanName} from '../lib/name.js'
 import {report} from '../lib/report.js'
 import {Home, Question, Review, Icon} from './Questionnaire'
 import Dialogs from './Dialogs'
+import Language from './Language'
+import {TextContext,useText} from './Text'
+import {dictionary,direction,loadLocale,localPath} from '../lib/language.js'
 
 const home={view:'home', current:0, state:null, tester:''}
 const dialogActions=['types','type','method','privacy','rename','edit','menu']
 
 function Report({state,tester,preview}) {
+  const dict=useText()
   // The same deterministic report is rendered during SSR and after local edits.
   // report() escapes display names and accepts only validated numeric ratings.
-  const markup=useMemo(()=>({__html:report(state,tester,preview)}),[state,tester,preview])
+  const markup=useMemo(()=>({__html:report(state,tester,preview,dict)}),[state,tester,preview,dict])
   return <div dangerouslySetInnerHTML={markup}/>
 }
 
-export default function Ninefold({initial=home,reportPage=false}) {
+export default function Ninefold({initial=home,reportPage=false,locale='en',messages}) {
+  const [dict,setDict]=useState(()=>dictionary(locale,messages))
+  const [switching,setSwitching]=useState(false)
+  const {ui,lang,path,t}=dict
   const [route,setRoute]=useState(initial)
   const [mode,setMode]=useState('q')
   const [modal,setModal]=useState(null)
@@ -31,7 +38,26 @@ export default function Ninefold({initial=home,reportPage=false}) {
   const delay=useRef(null)
   const clearToast=useRef(null)
   const main=useRef(null)
+  const restored=useRef(false)
   const {view,state,tester,current}=route
+
+  // Load only the chosen language. Keep unfinished ratings, an unsubmitted
+  // name, the active question, and theme in memory while switching.
+  async function switchLanguage(code) {
+    if (switching || pending || code===lang) return
+    setSwitching(true)
+    try {
+      const next=dictionary(code,await loadLocale(code))
+      const page=reportPage?'/report':'/'
+      history.replaceState(null,'',localPath(code,page)+location.search+location.hash)
+      document.documentElement.lang=code
+      document.documentElement.dir=direction(code)
+      setToast('')
+      setDict(next)
+    } catch {
+      location.assign(localPath(code,reportPage?'/report':'/')+location.search+location.hash)
+    } finally { setSwitching(false) }
+  }
 
   function cancelAdvance() {
     clearTimeout(delay.current)
@@ -42,7 +68,7 @@ export default function Ninefold({initial=home,reportPage=false}) {
   // Changes within a questionnaire use the History API, so rating an item
   // neither invokes a server function nor adds a history entry.
   function navigate(next,{push=false,subset='all',focus=null,theme=dark}={}) {
-    const path=routeUrl(next)
+    const path=localPath(lang,routeUrl(next))
     if (isResult(next.view)!==reportPage) {
       const hints=[theme&&'dark',subset==='missing'&&'missing'].filter(Boolean)
       const destination=path+(hints.length?'#'+hints.join(','):'')
@@ -59,6 +85,10 @@ export default function Ninefold({initial=home,reportPage=false}) {
 
   useEffect(()=>{
     function restore(event) {
+      if (event && location.pathname!==localPath(lang,reportPage?'/report':'/')) {
+        location.reload()
+        return
+      }
       if (event?.type==='pageshow'&&!event.persisted) return
       cancelAdvance()
       setModal(null)
@@ -71,12 +101,12 @@ export default function Ninefold({initial=home,reportPage=false}) {
       if (!next.state) { setRoute(next); return }
       const subset=hints.includes('missing')?'missing':'all'
       if (isResult(next.view)!==reportPage) {navigate(next,{theme,subset});return}
-      const path=routeUrl(next)
+      const path=localPath(lang,routeUrl(next))
       if (path!==location.pathname+location.search+location.hash) history.replaceState(null,'',path)
       setRoute(next)
       setFilter(subset)
     }
-    restore()
+    if (!restored.current) {restore(); restored.current=true}
     window.addEventListener('popstate',restore)
     window.addEventListener('pageshow',restore)
     return ()=>{
@@ -85,14 +115,18 @@ export default function Ninefold({initial=home,reportPage=false}) {
       clearTimeout(delay.current)
       clearTimeout(clearToast.current)
     }
-  },[reportPage])
+  },[reportPage,lang])
 
   useEffect(()=>{document.documentElement.classList.toggle('dark',dark)},[dark])
   useEffect(()=>{
-    if (view==='test') document.title='Ninefold · Question '+(current+1)
-    else if (view==='review') document.title='Ninefold · Your answers'
-    else if (view==='report') document.title='Ninefold · Your Enneagram report'
-    else if (view==='home') document.title='Ninefold · Enneagram personality test'
+    if (view==='test') document.title='Ninefold · '+t('qNumber',{n:current+1})
+    else if (view==='review') document.title='Ninefold · '+ui.yourAnswers
+    else if (view==='report') document.title='Ninefold · '+ui.yourReport
+    else if (view==='home') document.title='Ninefold · '+ui.homeTitle
+    else document.title='Ninefold · '+ui.reportTitle
+  },[view,current,dict])
+
+  useEffect(()=>{
     const row=target&&document.getElementById('item-'+target)
     if (row) {
       row.scrollIntoView({block:'center'})
@@ -139,11 +173,11 @@ export default function Ninefold({initial=home,reportPage=false}) {
   }
 
   async function copy() {
-    const url=new URL(routeUrl(route),location.origin).href
+    const url=new URL(path(routeUrl(route)),location.origin).href
     try {
       await navigator.clipboard.writeText(url)
       setModal(null)
-      setToast('Link copied.')
+      setToast(ui.copied)
       clearTimeout(clearToast.current)
       clearToast.current=setTimeout(()=>setToast(''),3200)
     } catch {setModal({kind:'copyFallback',url})}
@@ -158,7 +192,7 @@ export default function Ninefold({initial=home,reportPage=false}) {
     const el=event.target.closest('[data-act],[data-scroll]')
     if (!el||event.metaKey||event.ctrlKey||event.shiftKey) return
     event.preventDefault()
-    if (delay.current) return
+    if (delay.current||switching) return
     const {act,n,scroll}=el.dataset
     if (scroll) {
       const behavior=matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'
@@ -192,7 +226,7 @@ export default function Ninefold({initial=home,reportPage=false}) {
 
   useEffect(()=>{
     function keydown(event) {
-      if (event.metaKey||event.altKey||event.ctrlKey||event.repeat||pending) return
+      if (event.metaKey||event.altKey||event.ctrlKey||event.repeat||pending||switching) return
       if (event.key==='Enter'&&event.target.id==='tester') {event.preventDefault();start();return}
       if (['INPUT','SELECT','TEXTAREA'].includes(event.target.tagName)) return
       if (/^[1-5]$/.test(event.key)&&(view==='test'||modal?.kind==='edit')) {
@@ -204,18 +238,19 @@ export default function Ninefold({initial=home,reportPage=false}) {
     return ()=>document.removeEventListener('keydown',keydown)
   })
 
-  return <div className={reportPage?'report-page':''} data-view={view} onClick={click}>
+  return <TextContext.Provider value={dict}><div className={reportPage?'report-page':''} data-view={view} onClick={click}>
     <link rel="stylesheet" href="/style.css" precedence="default" />
     <div className="scene" aria-hidden="true" />
     <header><div className="frame">
-      <a href="/" className="brand" data-act="home"><img src="/mark.svg" width="42" height="42" alt=""/>Ninefold{reportPage&&<span className="report-label">Report</span>}</a>
-      <nav aria-label="Main">
-        <button data-act="home" className="tab" id="testnav">{view==='home'?'Take the test':'New test'}</button>
-        <button data-act="types" className="tab">Nine types</button>
-        <button data-act="method" className="tab">How it works</button>
-        <button data-act="theme" id="theme" className="icon" aria-label={dark?'Switch to light mode':'Switch to dark mode'}><Icon name={dark?'sun':'moon'}/></button>
+      <a href={path()} className="brand" data-act="home"><img src="/mark.svg" width="42" height="42" alt=""/>Ninefold{reportPage&&<span className="report-label">{ui.reportLabel}</span>}</a>
+      <nav aria-label={ui.main}>
+        <button data-act="home" className="tab" id="testnav">{view==='home'?ui.takeTest:ui.newTest}</button>
+        <button data-act="types" className="tab">{ui.nineTypes}</button>
+        <button data-act="method" className="tab">{ui.method}</button>
+        <button data-act="theme" id="theme" className="icon" aria-label={dark?ui.light:ui.dark}><Icon name={dark?'sun':'moon'}/></button>
       </nav>
-      <button data-act="menu" id="menu" className="icon" aria-label="Open menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+      <Language lang={lang} label={ui.language} disabled={pending||switching} onChange={switchLanguage}/>
+      <button data-act="menu" id="menu" className="icon" aria-label={ui.menu}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
     </div></header>
     <main id="app" ref={main} tabIndex={-1}>
       {view==='home'&&<Home mode={mode} tester={tester} onName={value=>setRoute({...route,tester:value})}/>}
@@ -223,15 +258,15 @@ export default function Ninefold({initial=home,reportPage=false}) {
       {view==='review'&&<Review state={state} tester={tester} initialFilter={filter}/>}
       {view==='report'&&<Report state={state} tester={tester} preview={route.preview}/>}
       {view==='empty'&&<section className="test-wrap empty-report">
-        <h1>Open your Enneagram report</h1>
-        <p>Your answers are saved in your personal link. Open the full link to see your scores, or take the test to create a new report.</p>
-        <a className="primary" href="/">Take the test</a>
+        <h1>{ui.openReport}</h1>
+        <p>{ui.empty}</p>
+        <a className="primary" href={path()}>{ui.takeTest}</a>
       </section>}
-      {view==='invalid'&&<div className="test-wrap"><h1>This link looks incomplete.</h1><p>Try copying the full URL again.</p><button className="primary" data-act="reset">Start a new test</button></div>}
-      <noscript>Enable JavaScript to answer questions and use the interactive controls.</noscript>
+      {view==='invalid'&&<div className="test-wrap"><h1>{ui.invalid}</h1><p>{ui.retry}</p><button className="primary" data-act="reset">{ui.restart}</button></div>}
+      <noscript>{ui.nojs}</noscript>
     </main>
     <Dialogs modal={modal} state={state} tester={tester} onClose={()=>setModal(null)}
       onRename={value=>navigate({...route,tester:cleanName(value)})}/>
     <div id="toast" role="status">{toast}</div>
-  </div>
+  </div></TextContext.Provider>
 }

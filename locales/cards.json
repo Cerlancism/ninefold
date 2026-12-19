@@ -1,0 +1,128 @@
+{
+  "en": {
+    "kicker": "Enneagram personality test",
+    "first": "Discover your",
+    "second": "Enneagram type",
+    "subtitle": "Quick or full test with a personal report",
+    "reportTop": "Enneagram",
+    "reportBottom": "Report",
+    "type": "Type {n}"
+  },
+  "zh-CN": {
+    "kicker": "九型人格测试",
+    "first": "探索你的",
+    "second": "九型人格",
+    "subtitle": "任选快速版或完整版，获取个人报告",
+    "reportTop": "九型人格",
+    "reportBottom": "测试报告",
+    "type": "第 {n} 型"
+  },
+  "zh-TW": {
+    "kicker": "九型人格測驗",
+    "first": "探索你的",
+    "second": "九型人格",
+    "subtitle": "快速版與完整版皆提供個人報告",
+    "reportTop": "九型人格",
+    "reportBottom": "測驗報告",
+    "type": "第 {n} 型"
+  },
+  "ja": {
+    "kicker": "エニアグラム性格テスト",
+    "first": "あなたの",
+    "second": "タイプを知る",
+    "subtitle": "簡易版と完全版、どちらも個別レポート付き",
+    "reportTop": "エニアグラム",
+    "reportBottom": "レポート",
+    "type": "タイプ{n}"
+  },
+  "ko": {
+    "kicker": "에니어그램 성격 검사",
+    "first": "나의 에니어그램",
+    "second": "유형 알아보기",
+    "subtitle": "간편 검사와 전체 검사 모두 개인별 보고서 제공",
+    "reportTop": "에니어그램",
+    "reportBottom": "검사 보고서",
+    "type": "{n}번 유형"
+  },
+  "ms": {
+    "kicker": "Ujian personaliti Enneagram",
+    "first": "Kenali jenis",
+    "second": "Enneagram anda",
+    "subtitle": "Ujian ringkas atau lengkap dengan laporan peribadi",
+    "reportTop": "Laporan",
+    "reportBottom": "Enneagram",
+    "type": "Jenis {n}"
+  },
+  "ta": {
+    "kicker": "என்னியாகிராம் ஆளுமைச் சோதனை",
+    "first": "உங்கள் வகையை",
+    "second": "அறியுங்கள்",
+    "subtitle": "சுருக்கமோ முழுமையோ, இரண்டிலும் தனி அறிக்கை",
+    "reportTop": "என்னியாகிராம்",
+    "reportBottom": "அறிக்கை",
+    "type": "வகை {n}"
+  },
+  "es": {
+    "kicker": "Test de personalidad del eneagrama",
+    "first": "Descubre tu",
+    "second": "eneatipo",
+    "subtitle": "Test breve o completo con informe personal",
+    "reportTop": "Informe del",
+    "reportBottom": "eneagrama",
+    "type": "Tipo {n}"
+  },
+  "fr": {
+    "kicker": "Test de personnalité ennéagramme",
+    "first": "Découvrez votre",
+    "second": "ennéatype",
+    "subtitle": "Test rapide ou complet avec bilan personnalisé",
+    "reportTop": "Bilan",
+    "reportBottom": "Ennéagramme",
+    "type": "Type {n}"
+  },
+  "de": {
+    "kicker": "Enneagramm-Persönlichkeitstest",
+    "first": "Entdecke deinen",
+    "second": "Enneagramm-Typ",
+    "subtitle": "Kurz- oder Langtest mit persönlichem Bericht",
+    "reportTop": "Enneagramm",
+    "reportBottom": "Bericht",
+    "type": "Typ {n}"
+  },
+  "pt": {
+    "kicker": "Teste de personalidade do eneagrama",
+    "first": "Descubra seu",
+    "second": "eneatipo",
+    "subtitle": "Teste rápido ou completo com relatório pessoal",
+    "reportTop": "Relatório do",
+    "reportBottom": "eneagrama",
+    "type": "Tipo {n}"
+  },
+  "id": {
+    "kicker": "Tes kepribadian Enneagram",
+    "first": "Kenali tipe",
+    "second": "Enneagram Anda",
+    "subtitle": "Tes singkat atau lengkap dengan laporan pribadi",
+    "reportTop": "Hasil Tes",
+    "reportBottom": "Enneagram",
+    "type": "Tipe {n}"
+  },
+  "hi": {
+    "kicker": "एनीग्राम व्यक्तित्व परीक्षण",
+    "first": "अपना एनीग्राम",
+    "second": "प्रकार जानें",
+    "subtitle": "संक्षिप्त या पूर्ण परीक्षण के साथ व्यक्तिगत रिपोर्ट",
+    "reportTop": "एनीग्राम",
+    "reportBottom": "रिपोर्ट",
+    "type": "प्रकार {n}"
+  },
+  "ar": {
+    "kicker": "اختبار الإنياغرام للشخصية",
+    "first": "اكتشف نمطك",
+    "second": "في الإنياغرام",
+    "subtitle": "اختبار مختصر أو كامل مع تقرير شخصي",
+    "reportTop": "تقرير",
+    "reportBottom": "الإنياغرام",
+    "type": "النمط {n}"
+  }
+}

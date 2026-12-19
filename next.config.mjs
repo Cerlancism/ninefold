@@ -3,10 +3,16 @@ export default {
   poweredByHeader:false,
   // Put previews in the initial HTML even for chat clients with unknown crawlers.
   htmlLimitedBots:/.*/,
+  // Keep the original English URLs, including every previously shared result.
+  async rewrites() {
+    return {beforeFiles:['/','/report','/research'].map(source=>({
+      source,destination:source==='/'?'/en':'/en'+source
+    }))}
+  },
   async redirects() {
-    return ['report','research','index'].map(page=>({
+    return [{source:"/en/:path*",destination:"/:path*",permanent:false}, ...["report","research","index"].map(page=>({
       source:'/'+page+'.html', destination:page==='index'?'/':'/'+page, permanent:false
-    }))
+    }))]
   },
   async headers() {
     return [
@@ -16,10 +22,10 @@ export default {
         {key:'X-Frame-Options',value:'DENY'},
         {key:'Permissions-Policy',value:'camera=(), microphone=(), geolocation=()'}
       ]},
-      {source:'/report',headers:[
+      ...['/report','/:lang/report'].map(source=>({source,headers:[
         {key:'Cache-Control',value:'private, no-store, max-age=0'},
         {key:'X-Robots-Tag',value:'noindex, nofollow, noarchive'}
-      ]}
+      ]}))
     ]
   }
 }

@@ -19,6 +19,17 @@ Import the Git repository into Vercel and select the Next.js preset with the rep
 
 The home and research pages are static. The `/report` route renders on demand, including its Open Graph and X metadata. It requires a Next.js runtime. Legacy `/report.html` and `/research.html` addresses redirect to the current routes.
 
+## Languages and social previews
+
+Use the globe in the header to switch languages. English uses the original paths. Other languages use a prefix, such as `/zh-CN`, `/ja/report` or `/ar/research`. The link determines the language for readers and preview crawlers. Changing languages keeps the current question, ratings, name and preview settings. Arabic uses a right-to-left layout.
+
+The 14 options are English, Simplified Chinese, Traditional Chinese, Japanese, Korean, Malay, Tamil, Spanish, French, German, Brazilian Portuguese, Indonesian, Hindi and Arabic. The translations are AI-assisted. Their measurement equivalence across languages has yet to be established.
+
+- [Language definitions](lib/language.js) map codes to native names and Open Graph locales. The app loads translations locally and sends no answers to a translation service.
+- [Catalogs](locales) contain interface text and research notes. Translated catalogs also contain 180 label and statement pairs in the original Full order, nine profiles and 25 report observations. Keep the original question IDs, placeholders and bracketed research links intact. Run `npm test` after edits.
+- [Card text](locales/cards.json) and localized type names drive the [image generator](scripts/og.mjs). Both `npm run dev` and `npm run build` run it automatically. Use `npm run cards` to refresh artwork after editing a translation. The build needs the development dependencies, including the script-specific Noto fonts.
+- The original English images stay at their existing addresses. Each other language gets a 1200 × 630 landing image, a 560 × 280 report banner, a 320 × 320 thumbnail and nine 560 × 280 type cards under `public/og/<language>/`. The generated files contain no answers or personal names.
+
 ## Using Ninefold
 
 - Enter an optional display name. Rate each statement from 1 to 5 by clicking a choice or pressing its number. Skip questions and return through the answer list.

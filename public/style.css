@@ -291,7 +291,7 @@ blockquote{font-size:1.5rem;font-style:italic;line-height:1.48;border-left:2px s
 @media(max-width:760px){
   header .frame{height:70px}
   header nav{display:none}
-  #menu{display:grid;margin-right:-9px}
+  #menu{display:grid}
   .brand{gap:7px;font-size:1.55rem}
   .frame,.paper-width,.test-wrap{width:89%}
   .landing{display:flex;flex-direction:column;gap:24px;padding:clamp(36px,6vh,65px) 0 92px}
@@ -432,3 +432,92 @@ blockquote{font-size:1.5rem;font-style:italic;line-height:1.48;border-left:2px s
   #portrait{break-before:page}
   p{orphans:3;widows:3}
 }
+/* Fit the language picker alongside the existing navigation. */
+header .frame{column-gap:clamp(14px,2vw,32px)}
+header nav{margin-inline-start:auto}
+header .brand{flex-shrink:0}
+header #theme{margin:0}
+header .language select{padding:0}
+@media screen and (max-width:1080px){
+  header .language span,.report-label{display:none}
+  header nav{gap:1.5vw}
+  #theme:before{display:none}
+}
+@media screen and (max-width:910px){
+  html:not(:lang(en)) header nav{display:none}
+  html:not(:lang(en)) #menu{display:grid}
+  header .language{margin-inline-start:auto}
+}
+@media screen and (min-width:761px) and (max-width:910px){
+  html:lang(en) header .language{margin-inline-start:0}
+}
+@media(max-width:760px){
+  header .frame{column-gap:12px}
+  header .language svg:last-of-type{display:none}
+  header .language{min-width:40px}
+}
+:root:not(:lang(en)) .intro h1{white-space:normal;font-size:clamp(2rem,4.6vw,4.3rem);overflow-wrap:anywhere;line-height:1.15}
+:root:is(:lang(ja),:lang(ko),:lang(zh)) .intro h1{line-height:1.25;letter-spacing:0}
+:root:is(:lang(zh),:lang(ko),:lang(ja)) em{font-style:normal}
+:root:is(:lang(ta),:lang(hi),:lang(ar)) :is(.brand,h1,h2,h3,.eyebrow,.report-label,.choice-title,.lead-text){letter-spacing:normal;line-height:1.35}
+:root:is(:lang(ta),:lang(hi),:lang(ar)) :is(em,blockquote){font-style:normal}
+:root:not(:lang(en)) :is(.intro,.choice,.question,.report-head>div,.review,.chapter,.answer>div,.story,.duo article,.test-foot>*,.test-bar>*){min-width:0;overflow-wrap:anywhere}
+:root:not(:lang(en)) .choice-title{font-size:clamp(1rem,1.45vw,1.34rem)}
+:root:not(:lang(en)) .metadata{white-space:normal}
+:root:not(:lang(en)) .scale button{flex:1;min-width:0}
+:root:not(:lang(en)) .scale small{max-width:96%;hyphens:auto;overflow-wrap:anywhere}
+:root:not(:lang(en)) .node span{width:max-content;max-width:min(11rem,35vw);overflow-wrap:anywhere;white-space:normal}
+:root:not(:lang(en)) .report-head h1{font-size:clamp(2.1rem,4.3vw,3.85rem)}
+:root:not(:lang(en)) .type-link{min-width:0;text-align:start}
+:root:not(:lang(en)) .tools button{max-width:100%;white-space:normal}
+:root:not(:lang(en)) .answer .rating{overflow-wrap:anywhere}
+:root:not(:lang(en)) .test-bar,:root:not(:lang(en)) .test-foot{gap:9px}
+:root:not(:lang(en)) .test-foot button{flex-shrink:1;min-width:0}
+:root:not(:lang(en)) .table-wrap th{overflow-wrap:anywhere;hyphens:auto}
+:root:not(:lang(en)) .table-wrap td:nth-child(2){width:27%}
+:root:not(:lang(en)) .story{overflow-wrap:anywhere}
+:root:lang(ta) .intro h1{font-size:clamp(1.75rem,3.65vw,3.2rem);line-height:1.35}
+:root:lang(ta) .choice{vertical-align:top;text-wrap:balance}
+:root:lang(ta) .lede{font-size:clamp(1rem,1.35vw,1.15rem)}
+:root:is(:lang(ta),:lang(de),:lang(fr)) :is(.question,.modal-body){container-type:inline-size}
+/* When a translated scale is too wide, keep the five labels beside their numbers. */
+@container (max-width:470px){
+  :root:is(:lang(ta),:lang(de),:lang(fr)) .scale{flex-direction:column;gap:4px;max-width:max-content}
+  :root:is(:lang(ta),:lang(de),:lang(fr)) .scale:before{display:none}
+  :root:is(:lang(ta),:lang(de),:lang(fr)) .scale button{align-self:stretch;flex-direction:row;flex:none;min-height:44px;gap:14px}
+  :root:is(:lang(ta),:lang(de),:lang(fr)) .scale button span{flex:none;width:38px;height:38px;font-size:1.2rem}
+  :root:is(:lang(ta),:lang(de),:lang(fr)) .scale button small{text-align:start;font-size:.94rem;max-width:none}
+}
+@media screen and (max-width:760px){
+  :root:not(:lang(en)) .intro h1{font-size:clamp(1.85rem,8.7vw,3.5rem)}
+  :root:lang(ta) .intro h1{font-size:clamp(1.5rem,8vw,2.8rem)}
+  :root:not(:lang(en)) .scale small{font-size:.78rem}
+  :root:not(:lang(en)) .report-head h1{font-size:clamp(2rem,8vw,3.5rem)}
+  :root:not(:lang(en)) .question h1{font-size:clamp(1.35rem,5.6vw,1.9rem)}
+  :root:not(:lang(en)) .test-foot .secondary{padding-inline:8px}
+  :root:not(:lang(en)) .review .tools button{flex-grow:1}
+}
+@media screen and (max-width:500px){
+  :root:not(:lang(en)) .table-wrap td:nth-child(2){width:auto}
+  :root:not(:lang(en)) .choice{padding-inline:10px}
+  :root:not(:lang(en)) .test-bar button{justify-content:end;text-align:end}
+  :root:not(:lang(en)) .test-foot button{font-size:.83rem}
+}
+@media screen and (max-width:360px){
+  .scale button span{width:39px;height:39px}
+  .scale:before{top:20px}
+}
+[dir=rtl] :is(.choice,aside button,.rating,.type-link,.types button,.mobile-nav button){text-align:start}
+[dir=rtl] #theme:before{right:-1.5vw;left:auto}
+[dir=rtl] .check{left:12px;right:auto}
+[dir=rtl] .report-label{border-inline:1px solid var(--line);border-inline-end:0;padding-inline:1em 0;margin-inline:.2em 0}
+[dir=rtl] aside>div{border-right:1px solid var(--line);border-left:0;padding-inline:23px 0}
+[dir=rtl] blockquote{border-inline-start:2px solid var(--accent);border-inline-end:none;padding-inline:1.1em 0}
+[dir=rtl] :is(.wheel,.meter strong,.table-wrap td,.scale span,#url){direction:ltr}
+[dir=rtl] .meter{flex-direction:row-reverse}
+[dir=rtl] .meter i:after{inset:0 0 0 auto}
+[dir=rtl] .table-wrap tr>:first-child{text-align:right}
+[dir=rtl] .table-wrap tr>:not(:first-child){text-align:left}
+[dir=rtl] select{background-position:left 12px center;padding-inline:12px 39px}
+[dir=rtl] .scene,[dir=rtl] .report-hero:before{transform:scaleX(-1)}
+@media(max-width:950px){[dir=rtl] aside>div{border-right:0;padding-inline:0}}
