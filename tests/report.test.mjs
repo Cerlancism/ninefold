@@ -23,6 +23,7 @@ test('a single share button selects the preview from the current report',()=>{
   const preview=(name,visibility)=>{
     const html=report(s,name,visibility)
     assert.equal(html.match(/Share report/g)?.length,1)
+    assert.match(html,/<button [^>]*data-act="copy"[^>]*title="Copy report link"/)
     return html.match(/data-act="copy" data-preview="(\w+)"/)?.[1]
   }
   for(const id of idsFor(s.mode))s.answers[id-1]=items[id-1].t===4?5:2

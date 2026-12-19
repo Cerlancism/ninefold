@@ -138,14 +138,12 @@ export default function Ninefold({initial=home,reportPage=false}) {
     navigate({...route,state:nextState,view:next<0?'report':'test',current:Math.max(0,next)},{push:true})
   }
 
-  async function copy(preview='generic') {
+  async function copy() {
     const url=new URL(routeUrl(route),location.origin).href
     try {
       await navigator.clipboard.writeText(url)
       setModal(null)
-      setToast(preview==='name' ? 'Link copied. The preview includes your name and type.'
-        : preview==='type' ? 'Link copied. The preview includes your type.'
-        : 'Link copied. It contains your answers.')
+      setToast('Link copied.')
       clearTimeout(clearToast.current)
       clearToast.current=setTimeout(()=>setToast(''),3200)
     } catch {setModal({kind:'copyFallback',url})}
@@ -187,7 +185,7 @@ export default function Ninefold({initial=home,reportPage=false}) {
       case 'report': navigate({...route,view:'report'});break
       case 'continue': resume(state);break
       case 'extend': resume({...state,mode:'f'});break
-      case 'copy': copy(el.dataset.preview);break
+      case 'copy': copy();break
       case 'print': window.print();break
     }
   }

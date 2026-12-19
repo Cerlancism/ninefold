@@ -83,8 +83,8 @@ function contents({ modal, tester, state, onRename }) {
     case 'privacy':
       return ['Your link and your privacy', <Privacy />]
     case 'exit':
-      return ['Keep your link', <>
-        <p>Save your current link if you want to return to these answers. A new test starts with a blank sheet.</p>
+      return ['Start a new test?', <>
+        <p>A new test starts blank. Copy the current link to revisit these answers later.</p>
         <div className="tools">
           <button className="primary" data-act="copy">Copy current link</button>
           <button className="secondary" data-act="reset">New test</button>
@@ -97,8 +97,8 @@ function contents({ modal, tester, state, onRename }) {
         <div className="tools"><button data-act="rate" data-n="0" className="link">Clear rating</button></div>
       </>]
     case 'copyFallback':
-      return ['Copy your link', <>
-        <p>This link contains your answers. Keep it private.</p>
+      return ['Copy link', <>
+        <p>Anyone with this link can read the answers and any name on the report.</p>
         <input id="url" aria-label="Link to this page" readOnly value={url} />
       </>]
   }
