@@ -20,14 +20,16 @@ test('optional names accept Unicode and remain plain text',()=>{
 })
 test('a single share button selects the preview from the current report',()=>{
   const s=blank('q')
-  const preview=name=>{
-    const html=report(s,name)
+  const preview=(name,visibility)=>{
+    const html=report(s,name,visibility)
     assert.equal(html.match(/Share report/g)?.length,1)
     return html.match(/data-act="copy" data-preview="(\w+)"/)?.[1]
   }
   for(const id of idsFor(s.mode))s.answers[id-1]=items[id-1].t===4?5:2
   assert.equal(preview('Sample Reader'),'name')
   assert.equal(preview(''),'type')
+  assert.equal(preview('Sample Reader','type'),'type')
+  assert.equal(preview('Sample Reader','generic'),'generic')
   s.answers[idsFor(s.mode)[0]-1]=0
   assert.equal(preview('Sample Reader'),'generic')
   for(const id of idsFor(s.mode))s.answers[id-1]=3

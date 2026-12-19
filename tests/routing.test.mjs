@@ -107,7 +107,7 @@ test('a skipped question is still available for review after the last item', ()=
   assert.equal(firstBlank(report.state), -1)
 })
 
-test('only report links can opt into type and name previews, with unchanged ratings', ()=>{
+test('new links need no preview parameter and restrictive legacy options survive a round trip', ()=>{
   const state = blank('f')
   state.answers.fill(3)
   state.answers[0] = 4
@@ -115,17 +115,20 @@ test('only report links can opt into type and name previews, with unchanged rati
   for (const view of ['test','review','report']) {
     const route = {view, state, current:2, tester}
     const link = routeUrl(route)
-    assert.equal(link, routeUrl(route,'generic'))
-    assert.equal(link, routeUrl(route,'unknown'))
-    for (const preview of ['generic','type','name']) {
-      const url = asUrl(routeUrl(route,preview))
-      assert.equal(url.pathname, view === 'test' ? '/' : '/report')
-      assert.equal(url.searchParams.get('r'), encode(state))
-      assert.equal(url.searchParams.get('name'), tester)
-      assert.equal(url.searchParams.get('review'), view === 'review' ? '1' : null)
-      assert.equal(url.searchParams.get('q'), view === 'test' ? '3' : null)
-      assert.equal(url.searchParams.get('preview'), view === 'report' && preview !== 'generic' ? preview : null)
-      assert.equal(parse(url).view, view)
+    const url = asUrl(link)
+    assert.equal(url.pathname, view === 'test' ? '/' : '/report')
+    assert.equal(url.searchParams.get('r'), encode(state))
+    assert.equal(url.searchParams.get('name'), tester)
+    assert.equal(url.searchParams.get('review'), view === 'review' ? '1' : null)
+    assert.equal(url.searchParams.get('q'), view === 'test' ? '3' : null)
+    assert.equal(url.searchParams.has('preview'),false)
+    assert.equal(routeUrl(parse(link)),link)
+    assert.equal(routeUrl(parse(link+'&preview=name')),link)
+    for (const value of ['type','generic','unknown','type&preview=name']) {
+      const restored = parse(link+'&preview='+value)
+      const suffix = value==='type' ? '&preview=type' : '&preview=generic'
+      assert.equal(routeUrl(restored),view==='report' ? link+suffix : link)
+      assert.deepEqual(restored.state,state)
     }
   }
 })

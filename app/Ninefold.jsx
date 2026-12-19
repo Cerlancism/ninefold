@@ -11,10 +11,10 @@ import Dialogs from './Dialogs'
 const home={view:'home', current:0, state:null, tester:''}
 const dialogActions=['types','type','method','privacy','rename','edit','menu']
 
-function Report({state,tester}) {
+function Report({state,tester,preview}) {
   // The same deterministic report is rendered during SSR and after local edits.
   // report() escapes display names and accepts only validated numeric ratings.
-  const markup=useMemo(()=>({__html:report(state,tester)}),[state,tester])
+  const markup=useMemo(()=>({__html:report(state,tester,preview)}),[state,tester,preview])
   return <div dangerouslySetInnerHTML={markup}/>
 }
 
@@ -71,7 +71,7 @@ export default function Ninefold({initial=home,reportPage=false}) {
       if (!next.state) { setRoute(next); return }
       const subset=hints.includes('missing')?'missing':'all'
       if (isResult(next.view)!==reportPage) {navigate(next,{theme,subset});return}
-      const path=routeUrl(next,params.get('preview'))
+      const path=routeUrl(next)
       if (path!==location.pathname+location.search+location.hash) history.replaceState(null,'',path)
       setRoute(next)
       setFilter(subset)
@@ -139,7 +139,7 @@ export default function Ninefold({initial=home,reportPage=false}) {
   }
 
   async function copy(preview='generic') {
-    const url=new URL(routeUrl(route,preview),location.origin).href
+    const url=new URL(routeUrl(route),location.origin).href
     try {
       await navigator.clipboard.writeText(url)
       setModal(null)
@@ -223,7 +223,7 @@ export default function Ninefold({initial=home,reportPage=false}) {
       {view==='home'&&<Home mode={mode} tester={tester} onName={value=>setRoute({...route,tester:value})}/>}
       {view==='test'&&<Question state={state} current={current} pending={pending}/>}
       {view==='review'&&<Review state={state} tester={tester} initialFilter={filter}/>}
-      {view==='report'&&<Report state={state} tester={tester}/>}
+      {view==='report'&&<Report state={state} tester={tester} preview={route.preview}/>}
       {view==='empty'&&<section className="test-wrap empty-report">
         <h1>Open your Enneagram report</h1>
         <p>Your answers are saved in your personal link. Open the full link to see your scores, or take the test to create a new report.</p>

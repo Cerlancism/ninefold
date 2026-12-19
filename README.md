@@ -24,14 +24,14 @@ The home and research pages are static. The `/report` route renders on demand, i
 - Enter an optional display name. Rate each statement from 1 to 5 by clicking a choice or pressing its number. Skip questions and return through the answer list.
 - Choose **Copy progress link** to resume later. The Quick test can be expanded into Full without repeating answered questions.
 - Select a number on the diagram to read a portrait. Use **Review answers** to search for a statement, filter by type, edit a rating or clear it.
-- **Share report** copies a link in one click. Its preview shows the leading type, wing when available and optional display name. Incomplete reports and tied results use the Ninefold banner. Messaging apps may cache previews.
+- **Share report** copies the same URL shown in the address bar. Its preview shows the leading type, wing when available and optional display name by default. Incomplete reports and tied results use the Ninefold banner. Messaging apps may cache previews.
 - Use **Print / Save PDF** to print the report or **Print answers** to print the list. Disable browser headers and footers to keep the URL off the printout.
 
 ## Privacy
 
 The URL contains the answers and optional name. Anyone with the link can read both. The application uses no response database, browser storage or analytics. Answering a question updates browser history locally. Requesting a report sends the query to the host. Hosting logs, bookmarks, messaging services and browser history may retain the URL. Report responses use private, no-store caching and a no-referrer policy. Use synthetic data in tests and issues.
 
-The `r` parameter packs two ratings per character in test order, with zero for an unanswered item. A short checksum helps detect incomplete links. The optional `name` field holds up to 48 UTF-16 code units. `q` resumes a question, `review=1` shows the answer list, and `preview=type` or `preview=name` selects an optional social card. Keep item positions stable so existing links keep their meaning.
+The `r` parameter packs two ratings per character in test order, with zero for an unanswered item. A short checksum helps detect incomplete links. The optional `name` field holds up to 48 UTF-16 code units. `q` resumes a question and `review=1` shows the answer list. Completed reports need no preview parameter. Older `preview=name` links work as before, `preview=type` omits the name from the preview, and `preview=generic` shows only the banner. Keep item positions stable so existing links keep their meaning.
 
 ## How scoring works
 

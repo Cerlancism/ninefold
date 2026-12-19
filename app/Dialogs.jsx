@@ -11,7 +11,7 @@ function Privacy() {
   return <>
     <p>Ninefold keeps your answers in the URL. It has no response database. Opening the link sends it to the host, which calculates the report on demand.</p>
     <p>Anyone with the link can read every rating and any name you entered. The link may appear in your browser history, synced bookmarks and hosting logs.</p>
-    <p>Share report copies a link that can show your type and any name you entered in messaging apps. These apps may save the preview. Share the link only with people you trust.</p>
+    <p>Copying the report address or using Share report gives you the same link. Messaging apps may display and save your type and any name you entered. Share the link only with people you trust.</p>
   </>
 }
 
