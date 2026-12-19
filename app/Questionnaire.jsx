@@ -63,7 +63,7 @@ export function RatingButtons({ rating, disabled = false }) {
 }
 
 export function Question({ state, current, pending = false }) {
-  const ids = idsFor(state.mode)
+  const ids = idsFor(state)
   const index = ids[current] - 1
   const rating = state.answers[index]
   const done = nDone(state)
@@ -93,7 +93,7 @@ export function Question({ state, current, pending = false }) {
 export function Review({ state, tester, initialFilter = 'all' }) {
   const [search, setSearch] = useState('')
   const [filter, setFilter] = useState(initialFilter)
-  const ids = idsFor(state.mode)
+  const ids = idsFor(state)
   const done = nDone(state)
   const left = ids.length - done
   const term = search.trim().toLowerCase()

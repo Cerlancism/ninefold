@@ -8,9 +8,10 @@ import {
 } from '../lib/model.js'
 
 // Synthetic examples only. IDs are always the one-based positions in the full bank.
-function answer(mode, rate) {
+function answer(mode, rate, legacy = false) {
   const state = blank(mode)
-  for (const id of idsFor(mode)) state.answers[id - 1] = rate(items[id - 1], id)
+  if (legacy) state.legacy = true
+  for (const id of idsFor(state)) state.answers[id - 1] = rate(items[id - 1], id)
   return state
 }
 // Independent reference values from the standard normal CDF, for a type with
@@ -36,7 +37,7 @@ function checked(body) {
 }
 function roundTrip(state) {
   const token = encode(state)
-  assert.equal(token.slice(0, 2), '2' + state.mode)
+  assert.equal(token.slice(0, 2), (state.legacy ? '2' : '3') + state.mode)
   assert.match(token, /^[\w.~\-]+$/)
   const url = new URL('https://example.org/?r=' + token)
   const restored = decode(url.searchParams.get('r'))
@@ -60,7 +61,7 @@ test('the full bank has 180 distinct statements with stable type and facet posit
 test('each portrait has a complete reflection guide, both wings and both traditional connections', () => {
   const lines = [[4,7], [4,8], [6,9], [1,2], [7,8], [3,9], [1,5], [2,5], [3,6]]
   const fields = ['name','tagline','motive','worry','lens','strength','friction','defense',
-    'time','leadership','work','career','practice','question']
+    'time','leadership','work','career','practice','question','decision']
   assert.deepEqual(Object.keys(profiles).map(Number), types)
   assert.equal(new Set(types.map(t => profiles[t].name)).size, 9)
   for (const t of types) {
@@ -105,11 +106,11 @@ for (const [mode, name, size] of [['q','Quick',36], ['f','Full',180]]) {
     }
   })
 
-  test(name + ' scores ratings monotonically and applies each calibration to every type', () => {
+  test(name + ' keeps the original scales for older links', () => {
     const metrics = ['total', 'strength', 'friction']
     let previous
     for (const rating of [1,2,3,4,5]) {
-      const state = answer(mode, () => rating)
+      const state = answer(mode, () => rating, true)
       const report = score(roundTrip(state))
       assert.ok(report.ready)
       assert.deepEqual(report.leaders, types)
@@ -127,6 +128,15 @@ for (const [mode, name, size] of [['q','Quick',36], ['f','Full',180]]) {
     }
   })
 
+  test(name + ' gives the same marks to all three measures on the current scale', () => {
+    for (const [i,mark] of [0,29.540405,50,70.459595,100].entries()) {
+      const result = score(roundTrip(answer(mode, () => i+1)))
+      for (const row of result.rows) {
+        for (const metric of ['total','strength','friction']) near(row[metric], mark)
+      }
+    }
+  })
+
   test(name + ' averages only the answered items, keeps raw means and never fills missing facets', () => {
     const state = answer(mode, item => item.side === 'strength' ? 1 : 5)
     const missing = ids.filter(id => items[id - 1].t === 2 && items[id - 1].side === 'strength')
@@ -138,15 +148,14 @@ for (const [mode, name, size] of [['q','Quick',36], ['f','Full',180]]) {
     assert.equal(row.frictionMean, 5)
     assert.equal(row.n, row.max - 1)
     near(row.mean, (row.s + 5 * row.f) / row.n)
-    near(row.strength, expected[0][1])
-    near(row.friction, expected[4][2])
-    // One fewer low rating leaves a net ordinal contribution of +1.281551565545.
-    near(row.total, mode === 'q' ? 90.816797346 : 40.951198146)
+    near(row.strength, 0)
+    near(row.friction, 100)
+    near(row.total, 100 * row.f / row.n)
     for (const id of missing) state.answers[id - 1] = 0
     const oneSided = score(state)
     assert.equal(oneSided.rows[1].strength, null)
     assert.equal(oneSided.rows[1].strengthMean, null)
-    near(oneSided.rows[1].total, expected[4][0])
+    near(oneSided.rows[1].total, 100)
     assert.equal(oneSided.ready, false)
     assert.deepEqual(oneSided.leaders, [])
     assert.equal(oneSided.core, null)
@@ -167,16 +176,16 @@ for (const [mode, name, size] of [['q','Quick',36], ['f','Full',180]]) {
     }
     const result = score(roundTrip(state))
     for (const row of result.rows) assert.equal(row.mean, 3)
-    near(result.rows[0].total, 39.399361355)
-    near(result.rows[1].total, 39.399361355)
-    near(result.rows[2].total, expected[2][0])
+    near(result.rows[0].total, 52.270202643)
+    near(result.rows[1].total, 52.270202643)
+    near(result.rows[2].total, 50)
     assert.deepEqual(result.leaders, [1,2])
     assert.equal(result.core, null)
     assert.equal(result.wing, null)
   })
 
   test(name + ' keeps ratings and drops older metadata on the next save', () => {
-    const state = answer(mode, (_, id) => id % 5 + 1)
+    const state = answer(mode, (_, id) => id % 5 + 1, true)
     const plain = encode(state)
     assert.ok(!plain.includes('.'))
     for (const mask of ['hg' + 'A'.repeat(size / 6 - 3) + 'B', '_'.repeat(size / 6)]) {
@@ -189,14 +198,14 @@ for (const [mode, name, size] of [['q','Quick',36], ['f','Full',180]]) {
   })
 
   test(name + ' rejects malformed masks and noncanonical bodies even with valid check values', () => {
-    const body = '2' + mode
     const length = size / 6
+    assert.throws(() => decode(checked('3' + mode + 'I.g' + 'A'.repeat(length - 1))))
     const zeros = 'A'.repeat(length)
     // I packs ratings 1, 0. The second position is blank and cannot carry a flag.
     for (const bad of ['A','IA','G','w','I.', 'I.' + zeros, 'I.Q' + zeros.slice(1),
       'I.g' + zeros.slice(2), 'I.g' + zeros, 'I.g' + zeros.slice(1) + '.I',
       'I'.repeat(size / 2 + 1)]) {
-      assert.throws(() => decode(checked(body + bad)), bad)
+      for (const version of ['2','3']) assert.throws(() => decode(checked(version + mode + bad)), bad)
     }
   })
 
@@ -224,7 +233,7 @@ for (const [mode, name, size] of [['q','Quick',36], ['f','Full',180]]) {
   })
 
   test(name + ' keeps old version 1 links compatible and detects damage', () => {
-    const state = answer(mode, (_, id) => Math.floor((id * id + id * 13 + 1) / 11) % 6)
+    const state = answer(mode, (_, id) => Math.floor((id * id + id * 13 + 1) / 11) % 6, true)
     const token = mode === 'q' ? '1qdCYCjITDkKTQIZdURS~qq'
       : '1fKgUDDDEQiIsaSSTlBUCgYYYiERFjSSScoKgUDDDEQiIsaSSTlBUCgYYYiERFjSSScoKgUDDDEQiIsaSSTlBUCgYYYi~Wu'
     assert.deepEqual(decode(token), state)
@@ -242,7 +251,7 @@ for (const [mode, name, size] of [['q','Quick',36], ['f','Full',180]]) {
 
 test('v1 links discard all old metadata and preserve the latest values', () => {
   // K packs 1, 2. Y packs 3, 0.
-  const expectedState = blank('f')
+  const expectedState = {...blank('f'),legacy:true}
   expectedState.answers[0] = 1
   expectedState.answers[1] = 2
   for (const middle of ['A'.repeat(81), 'B'.repeat(81)]) {
@@ -271,4 +280,24 @@ test('invalid values, malformed links and out-of-mode answers are rejected', () 
   const wrong = blank('q')
   wrong.answers[full.find(id => !quick.includes(id)) - 1] = 3
   assert.throws(() => encode(wrong))
+})
+
+test('Quick URLs keep both published question orders, including skipped items', () => {
+  const orders = [
+    [41,32,13,24,45,46,37,48,39,76,67,108,59,111,82,63,64,55,
+     34,25,26,177,158,49,151,42,43,118,129,131,92,113,134,85,60,117],
+    [41,12,153,24,45,46,37,18,149,76,67,108,59,111,82,63,74,55,
+     154,25,16,147,168,49,151,162,43,118,129,131,62,113,124,65,86,117]
+  ]
+  for (const [i, order] of orders.entries()) {
+    const version = String(i + 2)
+    const state = decode(checked(version + 'q'))
+    assert.deepEqual(idsFor(state), order)
+    for (const [pos,id] of order.entries()) {
+      const single = decode(checked(version + 'q' + 'A'.repeat(Math.floor(pos/2)) + (pos%2?'F':'o')))
+      assert.equal(nDone(single), 1)
+      assert.equal(single.answers[id-1], 5)
+      roundTrip(single)
+    }
+  }
 })

@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {blank, encode, firstBlank, full, quick} from '../lib/model.js'
+import {blank, encode, firstBlank, full, quick, idsFor, score} from '../lib/model.js'
 import {fromQuery, getNext, readRoute, routeUrl} from '../lib/routes.js'
 
 const asUrl = path => new URL(path, 'https://example.org/')
@@ -37,7 +37,7 @@ test('server search params match browser parsing and preserve duplicate keys for
 test('previous links keep ratings, drop old flags and recalculate the check after an edit', ()=>{
   // A single full-test rating of 4 in position one, with the former v2 mask.
   const legacy = '2fg.g' + 'A'.repeat(29) + '~qk'
-  const state = blank('f')
+  const state = {...blank('f'),legacy:true}
   state.answers[0] = 4
   for (const suffix of ['', '&review=1']) {
     const route = parse('/?r=' + legacy + suffix)
@@ -130,5 +130,25 @@ test('new links need no preview parameter and restrictive legacy options survive
       assert.equal(routeUrl(restored),view==='report' ? link+suffix : link)
       assert.deepEqual(restored.state,state)
     }
+  }
+})
+
+test('the two Quick orders survive editing, resuming and expanding to Full', () => {
+  // Both forms pack answers in displayed order. Position two changed from item 32 to 12.
+  for (const [legacy, second] of [[true,32],[false,12]]) {
+    const state = blank('q')
+    if (legacy) state.legacy = true
+    state.answers[40] = 5
+    state.answers[second-1] = 4
+    const route = parse(routeUrl({state, view:'test', current:1}))
+    assert.equal(idsFor(route.state)[route.current],second)
+    assert.equal(firstBlank(route.state),2)
+    route.state.answers[second-1] = 1
+    const edit = parse(routeUrl({...route,view:'review'}))
+    assert.equal(edit.state.answers[second-1],1)
+    assert.equal(edit.state.answers[(legacy?12:32)-1],0)
+    const expanded = parse(routeUrl({...edit,state:{...edit.state,mode:'f'}}))
+    assert.deepEqual(expanded.state.answers, edit.state.answers)
+    assert.equal(score(expanded.state).rows[1].total, score(edit.state).rows[1].total)
   }
 })

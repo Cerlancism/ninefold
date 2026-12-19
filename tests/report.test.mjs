@@ -69,3 +69,21 @@ test('partial and tied results show neither a winning portrait nor an assigned w
   assert.doesNotMatch(tie,/undefined|NaN|null|[1-9]w[1-9]/)
   assert.ok(types.every(t=>!tie.includes(profiles[t].practice)))
 })
+
+test('close leads show the competing motives and use the saved scoring method',()=>{
+  for (const mode of ['q','f']) {
+    for (const legacy of [true,false]) {
+      const s=blank(mode)
+      if(legacy)s.legacy=true
+      for(const id of idsFor(s))s.answers[id-1]=items[id-1].t<=2?3:1
+      assert.doesNotMatch(report(s),/A close lead/)
+      s.answers[idsFor(s).find(id=>items[id-1].t===2)-1]=4
+      const html=report(s)
+      assert.match(html,/A close lead/)
+      assert.match(html,/a single rating by one step/)
+      assert.equal(html.includes('earlier scales'),legacy)
+      assert.equal(html.includes('data-act="rescore"'),legacy&&mode==='f')
+      for(const t of types)assert.equal(html.includes(profiles[t].decision),t<=2)
+    }
+  }
+})

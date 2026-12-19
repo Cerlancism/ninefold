@@ -44,13 +44,17 @@ The newer evidence warrants a qualified reading of the earlier review. One team 
 
 ## Reading your own numbers
 
-**Start with the averages out of five.** These are your ratings added together and divided by the number of answers. The larger 0–100 numbers give a little extra weight to the extremes. Ninefold maps ratings of 1 to 5 to approximately −1.28, −0.52, 0, 0.52 and 1.28, then averages those values. The total uses every rating for a type. Each of the other two columns uses its own subset.
+**Start with the averages out of five.** Total uses every answer you gave for a type. Strength and Friction each use their own questions. Both the raw average and the 0–100 score leave out skipped questions.
 
-**Compare types within a column.** The three curves use the same settings for all nine types. They have not been independently validated across populations. For example, rating every item 3 gives an average of 3 in each column, while the strength and friction scores differ. This difference comes from the scales. The scores tell you neither your rank among other people nor the probability that a type is correct.
+**Read the 0–100 scores on one scale.** New tests give a little extra weight to the outer steps. Ratings from 1 to 5 count as approximately 0, 29.54, 50, 70.46 and 100 points. Ninefold averages those points in each column. For example, a 3 and a 5 give the same raw average as two 4s. The first pair scores 75 points and the second scores about 70.46. A score of 75 tells you neither your percentile among other people nor the probability that a type fits you.
 
 **Look at strengths and difficulties separately.** Someone who regularly spots mistakes may also spend hours revising finished work. Strong agreement with both statements is coherent. Subtracting one from the other would hide this pattern. Endorsing a difficulty gives you something to investigate. It cannot establish how much harm it causes.
 
-**Check how much one answer matters.** Moving a rating up by one step changes the average for that type by 0.05 on a completed Full test and by 0.25 on Quick. The change in the 0–100 score depends on where you are on the curve. Try revisiting a question you found hard to answer and see whether your leading type changes.
+**Check how much one answer matters.** Moving a rating up by one step raises that type’s raw average by 0.05 on a completed Full test and by 0.25 on a completed Quick test. The report flags a close lead if moving just one existing answer one or two steps up or down, within the 1–5 range, could tie the leader or put another type ahead. Use the prompts to compare the motives behind the leading patterns. These prompts have no effect on your scores.
+
+**Check which test you took.** The current Quick test (v3) draws 36 questions from Full, with two strengths and two difficulties per type. The new selection focuses on specific behaviours and motives. Full keeps the same 180 questions in the same order. Identical answers on a completed Full test give the same type ranking and wing across versions.
+
+**Opening an older link?** Versions 1 and 2 keep their original Quick questions and use a different curve for each column. Compare scores within a column, or use the raw averages to compare across columns. Resuming or editing keeps the original questions and scoring. Expanding an older Quick test into Full keeps your answers and the original curves.
 
 **Keep gaps visible.** If you answered only the most appealing statements, your average may look unusually high. If you stopped before the questions about difficulties, that aspect remains unknown. A skipped item carries no evidence of disagreement or neutrality. Comparing partial profiles requires checking which questions contributed to each.
 

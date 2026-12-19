@@ -224,7 +224,8 @@ tbody td small{display:block;font-size:.8em;line-height:1.25;color:var(--muted);
 .duo article{position:relative}
 .duo h3 .minor{display:block;font-family:var(--body);font-size:.85rem;margin:.5rem 0;letter-spacing:0}
 .alternatives,.sub{margin-top:2.4rem}
-.alternatives .duo{margin-top:1.2rem}
+.alternatives .duo,.comparison .duo{margin-top:1.2rem}
+.comparison .note{margin-top:1.25rem}
 .readout,.inset{background:var(--wash);border-radius:15px;padding:1.5rem}
 .readout,.inset{margin-top:1.65rem}
 .readout p+p{margin-top:.25em}
@@ -418,7 +419,7 @@ blockquote{font-size:1.5rem;font-style:italic;line-height:1.48;border-left:2px s
   .duo p,.chapter .duo p,.chapter p+p,.chapter h3+p{margin-top:1.5mm}
   .sub,.inset,.pattern,.readout,.alternatives,.evidence{margin-top:4mm}
   .inset,.readout{padding:4mm}
-  .alternatives .duo{margin-top:3mm}
+  .alternatives .duo,.comparison .duo{margin-top:3mm}
   .end{padding:4mm 0}
   .review{padding:4mm 0}
   .answer{padding:3mm 0}

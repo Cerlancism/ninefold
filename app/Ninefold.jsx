@@ -118,7 +118,7 @@ export default function Ninefold({initial=home,reportPage=false}) {
     if (delay.current||!state) return
     const editing=modal?.kind==='edit'
     if (!editing&&(view!=='test'||modal)) return
-    const id=editing?modal.id:idsFor(state.mode)[current]
+    const id=editing?modal.id:idsFor(state)[current]
     const answers=state.answers.slice()
     answers[id-1]=value
     const next={...route,state:{...state,answers}}
@@ -186,6 +186,12 @@ export default function Ninefold({initial=home,reportPage=false}) {
       case 'review': navigate({...route,view:'review'},{push:view==='report',focus:n||null});break
       case 'report': navigate({...route,view:'report'});break
       case 'continue': resume(state);break
+      case 'rescore':
+        // Only Full uses the same items in both versions. Keep the old link in history.
+        if (state.legacy && state.mode==='f') {
+          navigate({...route,state:{mode:'f',answers:state.answers}},{push:true})
+        }
+        break
       case 'extend': resume({...state,mode:'f'});break
       case 'copy': copy(el.dataset.preview);break
       case 'print': window.print();break
