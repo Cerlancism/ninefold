@@ -18,6 +18,21 @@ test('optional names accept Unicode and remain plain text',()=>{
   assert.ok(!output.includes('<b> "X"'))
   assert.ok(!report(blank('f')).includes('Prepared for'))
 })
+test('a single share button selects the preview from the current report',()=>{
+  const s=blank('q')
+  const preview=name=>{
+    const html=report(s,name)
+    assert.equal(html.match(/Share report/g)?.length,1)
+    return html.match(/data-act="copy" data-preview="(\w+)"/)?.[1]
+  }
+  for(const id of idsFor(s.mode))s.answers[id-1]=items[id-1].t===4?5:2
+  assert.equal(preview('Sample Reader'),'name')
+  assert.equal(preview(''),'type')
+  s.answers[idsFor(s.mode)[0]-1]=0
+  assert.equal(preview('Sample Reader'),'generic')
+  for(const id of idsFor(s.mode))s.answers[id-1]=3
+  assert.equal(preview('Sample Reader'),'generic')
+})
 test('both report lengths render all nine possible portraits and only relevant item evidence',()=>{
   for(const mode of ['q','f'])for(const top of types){
     const s=blank(mode)

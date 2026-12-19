@@ -62,7 +62,12 @@ nav{gap:clamp(22px,3vw,50px)}
   linear-gradient(180deg,rgba(var(--sky),.72),rgba(var(--sky),.45) 48%,rgba(var(--sky),.06) 85%),
   url('./landscape.webp') center bottom/100% 100% no-repeat}
 .dark .scene,.dark .report-hero:before{background:linear-gradient(180deg,#0b211dfe,#0d2721ef 47%,#0a2922b3),url('./landscape.webp') center bottom/100% 100%}
-.landing{display:grid;grid-template-columns:1fr 1.03fr;gap:5.5%;align-items:center;min-height:calc(100svh - clamp(78px,10.5vh,106px));padding:clamp(42px,6.8vh,86px) 0 clamp(108px,16vh,195px)}
+.landing{display:grid;grid-template-columns:1fr 1.03fr;column-gap:5.5%;align-items:center;min-height:calc(100svh - clamp(78px,10.5vh,106px))}
+/* Share spare height above and below the content, leaving more room for the landscape. */
+@media(min-width:761px){
+  .landing{grid-template-rows:minmax(12px,1fr) auto minmax(18px,2fr)}
+  .landing>*{grid-row:2}
+}
 .intro{max-width:530px;position:relative;z-index:1}
 .eyebrow{font-weight:700;font-size:.78rem;letter-spacing:.165em;text-transform:uppercase;color:var(--accent);display:flex;gap:14px;align-items:center;line-height:1.45}
 .eyebrow:before{content:'';width:32px;height:1px;background:currentColor;opacity:.8}
@@ -226,8 +231,7 @@ tbody td small{display:block;font-size:.8em;line-height:1.25;color:var(--muted);
 blockquote{font-size:1.5rem;font-style:italic;line-height:1.48;border-left:2px solid var(--accent);margin:1.4em 0 1em;padding-left:1.1em;color:var(--solid)}
 .end{padding:2.5rem 0 5rem}
 .end .tools{margin:1.6em 0}
-@media(min-width:951px) and (max-height:850px){
-  .landing{padding:36px 0 96px}
+@media(min-width:761px) and (max-height:850px){
   .intro h1{font-size:min(5.15vw,8vh);margin:.23em 0}
   .choices{margin:24px 0 16px}
   .choice{padding:16px 20px}
@@ -239,7 +243,7 @@ blockquote{font-size:1.5rem;font-style:italic;line-height:1.48;border-left:2px s
 }
 @media(max-width:1150px){
   .frame,.paper-width{width:89%}
-  .landing{gap:4%}
+  .landing{column-gap:4%}
   .choice{padding:16px}
   .choices{gap:12px}
   .metadata{font-size:.89rem}
@@ -249,7 +253,7 @@ blockquote{font-size:1.5rem;font-style:italic;line-height:1.48;border-left:2px s
   .duo{column-gap:1.45rem}
 }
 @media(max-width:950px){
-  .landing{gap:1.5%;grid-template-columns:1.05fr 1fr}
+  .landing{column-gap:1.5%;grid-template-columns:1.05fr 1fr}
   .intro h1{font-size:5.55vw}
   .lede{font-size:1.04rem}
   .choice{padding:13px 12px 15px}
@@ -266,6 +270,14 @@ blockquote{font-size:1.5rem;font-style:italic;line-height:1.48;border-left:2px s
   .brand{font-size:1.65rem}
   .brand img{width:36px}
   .key-hint{display:none}
+}
+@media(min-width:761px) and (max-height:680px){
+  .intro h1{font-size:min(5.15vw,8vh);margin:.18em 0}
+  .choices{margin:16px 0 12px}
+  .choice{padding:10px 12px}
+  .badge{height:26px;margin-bottom:6px}
+  .tester input{padding:9px 0}
+  .safe{margin-top:6px}
 }
 @media(max-width:760px){
   header .frame{height:70px}

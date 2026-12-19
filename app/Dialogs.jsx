@@ -2,7 +2,7 @@
 
 import { useLayoutEffect, useRef, useState } from 'react'
 import { colours } from '../lib/art.js'
-import { firstBlank, idsFor, score, types } from '../lib/model.js'
+import { idsFor, types } from '../lib/model.js'
 import { profiles, sources } from '../lib/profiles.js'
 import { items } from '../lib/questions.js'
 import { Icon, RatingButtons } from './Questionnaire'
@@ -11,7 +11,7 @@ function Privacy() {
   return <>
     <p>Ninefold keeps your answers in the URL. It has no response database. Opening the link sends it to the host, which calculates the report on demand.</p>
     <p>Anyone with the link can read every rating and any name you entered. The link may appear in your browser history, synced bookmarks and hosting logs.</p>
-    <p>Messaging apps can request and cache a link preview. Choosing a standard preview hides your name and type in the preview only. Share the link only with people you trust.</p>
+    <p>Share report copies a link that can show your type and any name you entered in messaging apps. These apps may save the preview. Share the link only with people you trust.</p>
   </>
 }
 
@@ -38,28 +38,14 @@ function Method() {
 function Rename({ tester, onRename }) {
   const [name, setName] = useState(tester || '')
   return <form onSubmit={event => { event.preventDefault(); onRename(name) }}>
-    <p>This optional name appears in the link, on the report and in print.</p>
+    <p>This optional name appears on your report, in shared links and their previews, and in print.</p>
     <input className="rename" id="rename" aria-label="Name on report" placeholder="Name or initials"
       autoComplete="off" maxLength={48} value={name} onChange={event => setName(event.target.value)} />
     <button className="primary" type="submit">Save name</button>
   </form>
 }
 
-function Share({ state, tester, onCopy }) {
-  const result = state && firstBlank(state) === -1 ? score(state) : null
-  return <>
-    <p>Choose what appears in the link preview. The standard preview shows only the Ninefold report banner.</p>
-    {result?.core && <p className="lead-text">The {profiles[result.core].name} · {result.wing ? result.core + 'w' + result.wing : 'Type ' + result.core}</p>}
-    <p>Anyone with the link can read all your answers and any name you entered. Preview services may cache the link and its preview.</p>
-    <div className="tools">
-      <button className="primary" onClick={() => onCopy('generic')}><Icon name="link" />Copy standard link</button>
-      {result?.core && <button className="secondary" onClick={() => onCopy('type')}>Include my type</button>}
-      {result?.core && tester && <button className="secondary" onClick={() => onCopy('name')}>Include my name and type</button>}
-    </div>
-  </>
-}
-
-function contents({ modal, tester, state, onRename, onCopy }) {
+function contents({ modal, tester, state, onRename }) {
   const { kind, id, url } = modal
   switch (kind) {
     case 'menu':
@@ -114,8 +100,6 @@ function contents({ modal, tester, state, onRename, onCopy }) {
         <p>This link contains your answers. Keep it private.</p>
         <input id="url" aria-label="Link to this page" readOnly value={url} />
       </>]
-    case 'share':
-      return ['Copy report link', <Share state={state} tester={tester} onCopy={onCopy} />]
   }
 }
 

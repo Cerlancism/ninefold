@@ -9,7 +9,7 @@ import {Home, Question, Review, Icon} from './Questionnaire'
 import Dialogs from './Dialogs'
 
 const home={view:'home', current:0, state:null, tester:''}
-const dialogActions=['types','type','method','privacy','rename','share','edit','menu']
+const dialogActions=['types','type','method','privacy','rename','edit','menu']
 
 function Report({state,tester}) {
   // The same deterministic report is rendered during SSR and after local edits.
@@ -143,7 +143,9 @@ export default function Ninefold({initial=home,reportPage=false}) {
     try {
       await navigator.clipboard.writeText(url)
       setModal(null)
-      setToast('Link copied. It contains your answers.')
+      setToast(preview==='name' ? 'Link copied. The preview includes your name and type.'
+        : preview==='type' ? 'Link copied. The preview includes your type.'
+        : 'Link copied. It contains your answers.')
       clearTimeout(clearToast.current)
       clearToast.current=setTimeout(()=>setToast(''),3200)
     } catch {setModal({kind:'copyFallback',url})}
@@ -185,7 +187,7 @@ export default function Ninefold({initial=home,reportPage=false}) {
       case 'report': navigate({...route,view:'report'});break
       case 'continue': resume(state);break
       case 'extend': resume({...state,mode:'f'});break
-      case 'copy': copy();break
+      case 'copy': copy(el.dataset.preview);break
       case 'print': window.print();break
     }
   }
@@ -231,7 +233,7 @@ export default function Ninefold({initial=home,reportPage=false}) {
       <noscript>Enable JavaScript to answer questions and use the interactive controls.</noscript>
     </main>
     <Dialogs modal={modal} state={state} tester={tester} onClose={()=>setModal(null)}
-      onCopy={copy} onRename={value=>navigate({...route,tester:cleanName(value)})}/>
+      onRename={value=>navigate({...route,tester:cleanName(value)})}/>
     <div id="toast" role="status">{toast}</div>
   </div>
 }
