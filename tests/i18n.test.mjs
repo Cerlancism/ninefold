@@ -110,7 +110,7 @@ for (const lang of locales) describe(lang, () => {
     checkTranslation(dict.card, cards.en, 'card')
     assert.equal(dict.card.type, dict.ui.type)
     checkTranslation(dict.profiles, en.profiles, 'profiles')
-    for (const key of ['tableLabel','explore','typeButton','copyReport']) assert.doesNotMatch(dict.ui[key], /"/)
+    for (const key of ['yourReport','tableLabel','explore','typeButton','copyReport']) assert.doesNotMatch(dict.ui[key], /"/)
     for (const t of types) assert.doesNotMatch(dict.profiles[t].name, /"/)
     assert.equal(new Set(types.map(t => dict.profiles[t].name)).size, 9)
     assert.equal(new Set([1,2,3,4,5].map(i => dict.ui['r'+i])).size, 5)
@@ -256,6 +256,13 @@ for (const lang of locales) describe(lang, () => {
       assert.ok(close.includes(dict.profiles[1].decision))
       assert.ok(close.includes(dict.profiles[2].decision))
       const partial = report(blank(mode),name,'name',dict)
+      for (const content of [html,shared,partial]) {
+        const links = [...content.matchAll(/data-scroll="([^"]+)"/g)].map(m=>m[1])
+        const chapters = [...content.matchAll(/class="chapter" id="([^"]+)"/g)].map(m=>m[1])
+        assert.equal(links.length, content===html ? 6 : 3)
+        assert.deepEqual(links, chapters)
+        assert.ok(content.includes('aria-label="' + dict.ui.yourReport + '"'))
+      }
       assert.ok(partial.includes(dict.ui.partial))
       assert.match(partial, /data-preview="generic"/)
     }

@@ -1,6 +1,7 @@
 import {Fragment} from 'react'
 import {getLanguage} from '../../locale'
 import Language from '../../Language'
+import Contents from '../../Contents'
 import {publicMetadata} from '../../../lib/metadata.js'
 
 export async function generateMetadata({params}) {
@@ -24,13 +25,13 @@ export default async function Research({params}) {
     <a className="home" href={dict.path()}>{r[0]}</a>
     </div></header>
     <main className="wrap">
-    <nav aria-label={r[1]}><span className="kicker">{r[1]}</span>
+    <Contents label={r[1]}>
     <a href="#patterns">{r[2]}</a>
     <a href="#evidence">{r[3]}</a>
     <a href="#scores">{r[4]}</a>
     <a href="#practice">{r[5]}</a>
     <a href="#validation">{r[6]}</a>
-    </nav>
+    </Contents>
     <article>
     <span className="kicker">{r[7]}</span>
     <h1>{r[8]}</h1>

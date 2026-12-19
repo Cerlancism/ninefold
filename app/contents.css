@@ -1,0 +1,56 @@
+.toc{
+  --metal:var(--accent,var(--bronze));
+  position:sticky;top:2.2rem;align-self:start;max-height:calc(100dvh - 4rem);
+  overflow:auto;overscroll-behavior-inline:contain;font-size:.96rem;
+}
+.toc-list{
+  position:relative;display:grid;isolation:isolate;
+  background:linear-gradient(var(--line),var(--line)) 6px 0/1px 100% no-repeat;
+}
+[dir=rtl] .toc-list{background-position:right 6px top}
+/* The line shows progress within the current section. The diamond marks its label. */
+.toc-list::before,.toc-list::after{
+  content:'';position:absolute;pointer-events:none;background:var(--metal);
+}
+.toc-list::before{inset-inline-start:6px;top:0;width:1px;height:var(--fill,0)}
+.toc-list::after{
+  inset-inline-start:2px;top:-4px;width:9px;height:9px;border-radius:1px;
+  box-shadow:0 0 0 3px var(--paper);
+  transform:translateY(var(--marker,-1rem)) rotate(45deg);
+}
+.toc-list > :is(a,button){
+  display:flex;align-items:center;text-align:start;min-width:0;min-height:2.75rem;
+  padding-block:.65rem;padding-inline:1.55rem .4rem;line-height:1.35;overflow-wrap:anywhere;
+  color:var(--muted,#53675f);text-decoration:none;outline-offset:-3px;
+}
+.toc-list > :is(a,button):hover{color:var(--metal)}
+.toc-list > [aria-current]{color:var(--ink);font-weight:700}
+@media (max-width:65rem){
+  .toc{
+    top:0;z-index:2;max-height:none;background:var(--paper);
+  }
+  .toc-strip{
+    container-type:inline-size;overflow-x:auto;overscroll-behavior-inline:contain;
+    scrollbar-width:none;scroll-padding-inline:1rem;
+    mask-image:linear-gradient(to right,transparent,black .8rem,black calc(100% - .8rem),transparent);
+  }
+  .toc-strip::-webkit-scrollbar,.toc .kicker{display:none}
+  .toc-list,[dir=rtl] .toc-list{
+    display:flex;width:max-content;min-width:100%;
+    background-position:left bottom 6px;background-size:100% 1px;
+  }
+  .toc-list::before{inset-inline-start:0;top:auto;bottom:6px;width:var(--fill,0);height:1px}
+  .toc-list::after{
+    inset-inline-start:auto;left:-4px;top:auto;bottom:2px;
+    transform:translateX(var(--marker,-1rem)) rotate(45deg);
+  }
+  .toc-list > :is(a,button){
+    flex:1 0 auto;max-width:100cqi;justify-content:center;padding:.55rem .8rem 1rem;
+    min-height:3.25rem;text-align:center;text-wrap:balance;font-size:.92rem;
+  }
+}
+@media (prefers-reduced-motion:no-preference){
+  .toc-list::after{transition:transform .25s cubic-bezier(.2,.75,.3,1)}
+  .toc-list > :is(a,button){transition:color .18s}
+}
+@media print{.toc{display:none}}

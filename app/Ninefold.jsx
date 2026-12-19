@@ -8,6 +8,7 @@ import {report} from '../lib/report.js'
 import {Home, Question, Review, Icon} from './Questionnaire'
 import Dialogs from './Dialogs'
 import Language from './Language'
+import {watchContents} from './Contents'
 import {TextContext,useText} from './Text'
 import {dictionary,direction,loadLocale,localPath} from '../lib/language.js'
 
@@ -19,7 +20,9 @@ function Report({state,tester,preview}) {
   // The same deterministic report is rendered during SSR and after local edits.
   // report() escapes display names and accepts only validated numeric ratings.
   const markup=useMemo(()=>({__html:report(state,tester,preview,dict)}),[state,tester,preview,dict])
-  return <div dangerouslySetInnerHTML={markup}/>
+  const root=useRef(null)
+  useEffect(()=>watchContents(root.current.querySelector('.toc')),[markup])
+  return <div ref={root} dangerouslySetInnerHTML={markup}/>
 }
 
 export default function Ninefold({initial=home,reportPage=false,locale='en',messages}) {

@@ -15,9 +15,7 @@ a:focus-visible{outline:3px solid var(--bronze);outline-offset:4px;border-radius
 .home,footer{font-size:.95rem}
 .home{font-weight:bold}
 main{display:grid;grid-template-columns:13rem minmax(0,1fr);gap:clamp(2rem,6vw,6rem);padding:clamp(2.4rem,6vw,5.3rem) 0}
-nav{position:sticky;top:2.25rem;align-self:start;display:grid;font-size:.965rem}
-nav a{text-decoration:none;padding:.64rem 0;border-bottom:1px solid var(--line);color:var(--ink)}
-nav a:hover{text-decoration:underline}
+@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
 .kicker{font-size:.8rem;text-transform:uppercase;letter-spacing:.155em;color:var(--bronze);font-weight:700;display:block;margin-bottom:.8rem}
 article{min-width:0}
 h1,h2,h3{font:400 2rem/1.22 var(--display);letter-spacing:-.035em;text-wrap:balance;color:var(--ink);margin:0 0 1.15rem;scroll-margin-top:2.5rem}
@@ -48,16 +46,14 @@ tbody tr:nth-child(odd){background:#f0f2eb}
 footer{border-top:1px solid var(--line);padding:1.75rem 0 2.4rem}
 @media (max-width:65rem){
  main{display:block;max-width:53rem}
- nav{position:static;display:flex;flex-wrap:wrap;gap:.45rem 1.25rem;margin-bottom:2.4rem;padding-bottom:1.1rem;border-bottom:1px solid var(--line)}
- nav a{padding:0;border:0;text-decoration:underline;font-size:.94rem}
- nav .kicker{display:none}
+ .toc{margin-bottom:1.9rem}
+ h2{scroll-margin-top:4.5rem}
 }
 @media (max-width:46rem){
  .wrap{width:90%}
  header .wrap{min-height:4.65rem}
  .brand{font-size:1.4rem}
  .brand img{width:30px;height:30px}
- nav{gap:.45rem 1rem;margin-bottom:1.9rem}
  main{padding-top:1.7rem}
  h1{font-size:clamp(2rem,8.1vw,3rem)}
  section{margin-top:2rem;padding-top:1.9rem}
