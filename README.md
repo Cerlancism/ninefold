@@ -45,6 +45,10 @@ New tests use version 3 (v3) links. The [scoring model](lib/model.js) shows the 
 
 A leading type requires at least one rating from each side of all nine types. Tied leaders stay tied. For a sole leader, the higher of its two neighbours suggests a possible wing. The report flags a close lead if changing just one existing rating by one or two steps within 1–5 could produce a tie for first or a different leader. Prompts about the motives behind close results are unscored.
 
+**Profile scale.** Full reports offer an optional display for comparing types within each column. Choose **Profile scale** above the table. The link stores the choice in `scale=profile` separately from the answers. Quick reports and links without this setting keep their usual scores. Printing and sharing preserve the selected view.
+
+For the mean quantile mark `m` in each column, Total and Strengths use the [earlier normal curves](lib/legacy.js). Friction uses `100 / (1 + exp(−(5.4 × m + 0.98)))`. Each curve is increasing and identical across the nine types. This display was calibrated against one example and has no population norms. Use the shared scale to compare across columns. Switching the display leaves the raw means, rankings, ties, wing and close-lead checks unchanged.
+
 **Earlier links.** Versions 1 and 2 keep the original 36 Quick item IDs in order and the three column curves `100 × Φ(slope × average(q) + offset)`. Resuming or editing keeps these rules. Expanding an older Quick test carries its answers to the matching Full items and keeps the original curves. Full questions and their order are unchanged. For the same completed Full answers, v3 preserves the type ranking and wing. An older Full report can open the same answers on the new scale. The old link still works.
 
 The scores reflect agreement with these statements. They give neither a percentile nor a probability of belonging to a type. Ninefold has no population norms or independent validation. [Research notes](RESEARCH.md) discuss the evidence and limitations.

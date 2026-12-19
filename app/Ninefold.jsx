@@ -11,10 +11,10 @@ import Dialogs from './Dialogs'
 const home={view:'home', current:0, state:null, tester:''}
 const dialogActions=['types','type','method','privacy','rename','edit','menu']
 
-function Report({state,tester,preview}) {
+function Report({state,tester,preview,scale}) {
   // The same deterministic report is rendered during SSR and after local edits.
   // report() escapes display names and accepts only validated numeric ratings.
-  const markup=useMemo(()=>({__html:report(state,tester,preview)}),[state,tester,preview])
+  const markup=useMemo(()=>({__html:report(state,tester,preview,scale)}),[state,tester,preview,scale])
   return <div dangerouslySetInnerHTML={markup}/>
 }
 
@@ -186,6 +186,15 @@ export default function Ninefold({initial=home,reportPage=false}) {
       case 'review': navigate({...route,view:'review'},{push:view==='report',focus:n||null});break
       case 'report': navigate({...route,view:'report'});break
       case 'continue': resume(state);break
+      case 'scale': {
+        const scale=n==='profile'?'profile':undefined
+        if (state.mode==='f'&&!state.legacy&&scale!==route.scale) {
+          navigate({...route,scale},{push:true})
+          // The report HTML is replaced, including the button that had focus.
+          requestAnimationFrame(()=>main.current?.querySelector('.score-view [aria-pressed="true"]')?.focus({preventScroll:true}))
+        }
+        break
+      }
       case 'rescore':
         // Only Full uses the same items in both versions. Keep the old link in history.
         if (state.legacy && state.mode==='f') {
@@ -229,7 +238,7 @@ export default function Ninefold({initial=home,reportPage=false}) {
       {view==='home'&&<Home mode={mode} tester={tester} onName={value=>setRoute({...route,tester:value})}/>}
       {view==='test'&&<Question state={state} current={current} pending={pending}/>}
       {view==='review'&&<Review state={state} tester={tester} initialFilter={filter}/>}
-      {view==='report'&&<Report state={state} tester={tester} preview={route.preview}/>}
+      {view==='report'&&<Report state={state} tester={tester} preview={route.preview} scale={route.scale}/>}
       {view==='empty'&&<section className="test-wrap empty-report">
         <h1>Open your Enneagram report</h1>
         <p>Your answers are saved in your personal link. Open the full link to see your scores, or take the test to create a new report.</p>
@@ -238,7 +247,7 @@ export default function Ninefold({initial=home,reportPage=false}) {
       {view==='invalid'&&<div className="test-wrap"><h1>This link looks incomplete.</h1><p>Try copying the full URL again.</p><button className="primary" data-act="reset">Start a new test</button></div>}
       <noscript>Enable JavaScript to answer questions and use the interactive controls.</noscript>
     </main>
-    <Dialogs modal={modal} state={state} tester={tester} onClose={()=>setModal(null)}
+    <Dialogs modal={modal} state={state} tester={tester} scale={route.scale} onClose={()=>setModal(null)}
       onRename={value=>navigate({...route,tester:cleanName(value)})}/>
     <div id="toast" role="status">{toast}</div>
   </div>

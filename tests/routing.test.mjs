@@ -133,6 +133,41 @@ test('new links need no preview parameter and restrictive legacy options survive
   }
 })
 
+test('the optional Full profile scale survives progress, review and report links without changing answers', ()=>{
+  const state = blank('f')
+  state.answers[0] = 4
+  for (const suffix of ['&q=7','&review=1','','&name=A%20%26%20B&preview=generic']) {
+    const original = (suffix.startsWith('&q=') ? '/' : '/report') + '?r=' + encode(state) + suffix
+    const route = parse(original)
+    assert.equal(route.scale, undefined)
+    assert.equal(routeUrl(route), original)
+    const scaled = {...route, scale:'profile'}
+    const link = routeUrl(scaled)
+    assert.match(link, /&scale=profile(?:&|$)/)
+    assert.equal(link.replace('&scale=profile',''), original)
+    assert.deepEqual(parse(link), scaled)
+    const {pathname, searchParams} = asUrl(link)
+    assert.deepEqual(readRoute(fromQuery(Object.fromEntries(searchParams)), pathname==='/report'), scaled)
+  }
+})
+
+test('unknown, duplicate, Quick and legacy scale options are discarded', ()=>{
+  for (const state of [blank('f'), blank('q'), {...blank('f'),legacy:true}, {...blank('q'),legacy:true}]) {
+    state.answers[idsFor(state)[0]-1] = 4
+    const r = encode(state)
+    const original = '/report?r=' + r
+    const route = parse(original)
+    const unsupported = state.legacy || state.mode==='q' ? 'profile' : 'unknown'
+    assert.equal(routeUrl({...route,scale:unsupported}), original)
+    for (const scale of [[unsupported], ['profile','profile'], ['profile','unknown']]) {
+      const link = original + '&scale=' + scale.join('&scale=')
+      assert.deepEqual(parse(link), route)
+      assert.deepEqual(readRoute(fromQuery({r, scale}), true), route)
+      assert.equal(routeUrl(parse(link)), original)
+    }
+  }
+})
+
 test('the two Quick orders survive editing, resuming and expanding to Full', () => {
   // Both forms pack answers in displayed order. Position two changed from item 32 to 12.
   for (const [legacy, second] of [[true,32],[false,12]]) {

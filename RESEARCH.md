@@ -46,7 +46,9 @@ The newer evidence warrants a qualified reading of the earlier review. One team 
 
 **Start with the averages out of five.** Total uses every answer you gave for a type. Strength and Friction each use their own questions. Both the raw average and the 0–100 score leave out skipped questions.
 
-**Read the 0–100 scores on one scale.** New tests give a little extra weight to the outer steps. Ratings from 1 to 5 count as approximately 0, 29.54, 50, 70.46 and 100 points. Ninefold averages those points in each column. For example, a 3 and a 5 give the same raw average as two 4s. The first pair scores 75 points and the second scores about 70.46. A score of 75 tells you neither your percentile among other people nor the probability that a type fits you.
+**Read the 0–100 scores on one scale.** The default shared scale gives a little extra weight to the outer steps. Ratings from 1 to 5 count as approximately 0, 29.54, 50, 70.46 and 100 points. Ninefold averages those points in each column. For example, a 3 and a 5 give the same raw average as two 4s. The first pair scores 75 points and the second scores about 70.46. A score of 75 tells you neither your percentile among other people nor the probability that a type fits you.
+
+**Profile scale.** Full reports offer a second view. The profile scale gives each column its own curve. Compare types down the same column. A rating of 3 throughout gives about 30 for Total, 5 for Strengths and 73 for Friction. Those differences come from the curves. The choice stays in the link and leaves the type order, wing and averages out of five unchanged.
 
 **Look at strengths and difficulties separately.** Someone who regularly spots mistakes may also spend hours revising finished work. Strong agreement with both statements is coherent. Subtracting one from the other would hide this pattern. Endorsing a difficulty gives you something to investigate. It cannot establish how much harm it causes.
 

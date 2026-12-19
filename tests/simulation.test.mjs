@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { blank, idsFor, leadSensitivity, score, types } from '../lib/model.js'
+import { blank, idsFor, leadSensitivity, profileScores, score, types } from '../lib/model.js'
 import { items } from '../lib/questions.js'
 
 // Synthetic scoring checks only. Interleave the two facets within each type
@@ -117,3 +117,34 @@ for (const [mode, name] of [['q', 'Quick'], ['f', 'Full']]) {
     }
   })
 }
+
+test('profile curves preserve the order of every possible completed Full score', () => {
+  // A sum depends only on the excess counts of 5 over 1 and 4 over 2.
+  // Fill the other positions with 3. This covers every distinct input sum.
+  for (const column of ['total','strength','friction']) {
+    const n = column === 'total' ? 20 : 10
+    const input = blank('f')
+    const indices = items.flatMap((item,i) =>
+      item.t===1 && (column==='total'||item.side===column) ? [i] : [])
+    assert.equal(indices.length,n)
+    const pairs = []
+    for(let x=-n;x<=n;x++)for(let y=Math.abs(x)-n;y<=n-Math.abs(x);y++){
+      indices.forEach((index,i)=>{
+        input.answers[index] = i<Math.abs(x) ? (x>0?5:1) :
+          i<Math.abs(x)+Math.abs(y) ? (y>0?4:2) : 3
+      })
+      const base=score(input)
+      const before=base.rows[0][column]
+      const scaled=profileScores(base)
+      assert.equal(base.rows[0][column],before)
+      assert.equal(scaled.rows[1][column],null)
+      assert.equal(scaled.ranked[0],scaled.rows[0])
+      const after=scaled.rows[0][column]
+      assert.ok(after>=0 && after<=100)
+      pairs.push([before,after])
+    }
+    pairs.sort((a,b)=>a[0]-b[0])
+    assert.equal(pairs.length,n===20?841:221)
+    assert.ok(pairs.every(([x,y],i)=>!i||(x>pairs[i-1][0]&&y>pairs[i-1][1])))
+  }
+})
