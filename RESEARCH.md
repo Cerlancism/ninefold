@@ -2,7 +2,7 @@
 
 *Research notes for the Quick and Full questionnaires · 19 December 2026*
 
-Your highest score tells you which set of statements you endorsed most strongly. The more interesting question is **why those statements sounded familiar**. The Enneagram offers nine possible explanations. This questionnaire has no independent validation or population norms. Use the results to investigate a habit, and leave diagnosis, recruitment and career selection outside its scope.
+Your highest Total score tells you which set of statements you endorsed most strongly. The more interesting question is **why those statements sounded familiar**. The Enneagram offers nine possible explanations. This questionnaire has no independent validation or population norms. Use the results to investigate a habit, and leave diagnosis, recruitment and career selection outside its scope.
 
 ## One behaviour, several explanations
 
@@ -44,19 +44,19 @@ The newer evidence warrants a qualified reading of the earlier review. One team 
 
 ## Reading your own numbers
 
-**Start with the averages out of five.** Total uses every answer you gave for a type. Strength and Friction each use their own questions. Both the raw average and the 0–100 score leave out skipped questions.
+**Start with the averages out of five.** Total uses every answer you gave for a type. Strengths and Friction each use their own questions. Both the raw average and the 0–100 score leave out skipped questions.
 
-**Read the 0–100 scores on one scale.** The default shared scale gives a little extra weight to the outer steps. Ratings from 1 to 5 count as approximately 0, 29.54, 50, 70.46 and 100 points. Ninefold averages those points in each column. For example, a 3 and a 5 give the same raw average as two 4s. The first pair scores 75 points and the second scores about 70.46. A score of 75 tells you neither your percentile among other people nor the probability that a type fits you.
+**Compare types within each column.** Quick and Full use the same Profile scale. Each column has its own curve, which applies to all nine types. If you choose 3 for every statement, all nine types tie at about 30 for Total, 5 for Strengths and 73 for Friction. The curves explain the difference. To compare across columns, use the raw averages, which are all 3 in this example.
 
-**Profile scale.** Full reports offer a second view. The profile scale gives each column its own curve. Compare types down the same column. A rating of 3 throughout gives about 30 for Total, 5 for Strengths and 73 for Friction. Those differences come from the curves. The choice stays in the link and leaves the type order, wing and averages out of five unchanged.
+**Equal averages can give different scores.** A 3 and a 5 average to 4, just like two 4s. The first pair scores higher in the same column because the calculation gives extra weight to the outer steps before applying the curve. Scores are neither percentiles nor probabilities of belonging to a type.
 
 **Look at strengths and difficulties separately.** Someone who regularly spots mistakes may also spend hours revising finished work. Strong agreement with both statements is coherent. Subtracting one from the other would hide this pattern. Endorsing a difficulty gives you something to investigate. It cannot establish how much harm it causes.
 
 **Check how much one answer matters.** Moving a rating up by one step raises that type’s raw average by 0.05 on a completed Full test and by 0.25 on a completed Quick test. The report flags a close lead if moving just one existing answer one or two steps up or down, within the 1–5 range, could tie the leader or put another type ahead. Use the prompts to compare the motives behind the leading patterns. These prompts have no effect on your scores.
 
-**Check which test you took.** The current Quick test (v3) draws 36 questions from Full, with two strengths and two difficulties per type. The new selection focuses on specific behaviours and motives. Full keeps the same 180 questions in the same order. Identical answers on a completed Full test give the same type ranking and wing across versions.
+**Check which test you took.** Quick has 36 questions, with two strengths and two difficulties per type. Earlier Quick links keep their original questions and order. Full always uses the same 180 questions. If you expand Quick to Full, your answers carry over to the matching questions.
 
-**Opening an older link?** Versions 1 and 2 keep their original Quick questions and use a different curve for each column. Compare scores within a column, or use the raw averages to compare across columns. Resuming or editing keeps the original questions and scoring. Expanding an older Quick test into Full keeps your answers and the original curves.
+**Opening an older link?** Every report now uses the Profile scale, even if the link saved a different setting. Your 0–100 scores may look different. Your answers, averages out of five, type order, ties, wing and close-lead check stay the same.
 
 **Keep gaps visible.** If you answered only the most appealing statements, your average may look unusually high. If you stopped before the questions about difficulties, that aspect remains unknown. A skipped item carries no evidence of disagreement or neutrality. Comparing partial profiles requires checking which questions contributed to each.
 

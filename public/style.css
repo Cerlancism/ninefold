@@ -205,10 +205,6 @@ aside button:hover{color:var(--ink);text-decoration:underline;text-underline-off
 .chapter p{max-width:74ch;font-size:1.05rem;line-height:1.7}
 .chapter p.note{font-size:.94rem}
 .chapter p.lead-text,.modal-body .lead-text{font-size:1.36rem;line-height:1.58;color:var(--ink)}
-.score-view{display:inline-flex;max-width:100%;gap:3px;border-radius:12px;padding:4px;background:var(--wash);margin-bottom:1rem}
-.score-view button{border-radius:9px;padding:.6rem .95rem;color:var(--dim);font-size:.93rem}
-.score-view button:hover{color:var(--accent)}
-.score-view button[aria-pressed=true]{background:var(--solid);color:var(--on)}
 .table-wrap{margin:1.5rem 0 1rem;border:1px solid var(--line);border-radius:14px;overflow:hidden}
 table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:1rem}
 th,td{padding:.85rem 1.05rem;text-align:right;border-bottom:1px solid var(--line);font-weight:400}

@@ -35,27 +35,29 @@ The `r` parameter packs two ratings per character in test order, with zero for a
 
 ## How scoring works
 
-[Full](lib/questions.js) has ten strength and ten friction items for each type. Quick draws two of each per type from the same 180 questions. The new Quick selection favours statements about specific behaviours and motives.
+[Full](lib/questions.js) has ten strength and ten friction items for each type. Quick draws two of each per type from the same 180 questions.
 
-New tests use version 3 (v3) links. The [scoring model](lib/model.js) shows the raw mean out of five alongside a shared 0–100 index for Total, Strength and Friction. Both calculations exclude blanks. A group with no answers has no score.
+Every report uses the [Profile scale](lib/model.js). Each column shows a raw mean out of five and a 0–100 score. Total includes all answers for a type. Strengths and Friction each use their own items. Both calculations skip blanks and leave unanswered groups unscored.
 
-1. Convert each rating `r` to the standard normal quantile `q(r) = Φ⁻¹((r − 0.5) / 5)`. Store the marks as integers scaled by `10¹²` so that summing them in different orders preserves ties.
-2. Average the marks for each group. Total includes all answered items for the type. Strength and Friction each use their own items.
-3. Compute `50 + 50 × average(q) / q(5)`. This is equivalent to mapping ratings 1 through 5 to approximately 0, 29.54, 50, 70.46 and 100, then averaging those values.
+For the 0–100 scores, `score(state)` converts each rating `r` to a standard normal quantile `q(r) = Φ⁻¹((r − 0.5) / 5)`. It sums integer marks scaled by `10¹²` to preserve ties regardless of item order, then divides by the number of answers and by `10¹²` to get the mean quantile `m`. Each column uses the same curve for every type and every report. Here `Φ` is the standard normal cumulative distribution function.
+
+| Column | Profile score | All ratings at 3 |
+| --- | --- | ---: |
+| Total | `100 × Φ(4.33197633 × m − 0.52099268)` | ≈ 30 |
+| Strengths | `100 × Φ(4.03497433 × m − 1.64449731)` | ≈ 5 |
+| Friction | `100 / (1 + exp(−(5.4 × m + 0.98)))` | ≈ 73 |
+
+Compare 0–100 scores **within a column**. The example shows how the curves give different scores even when every raw mean is 3. Use the raw means to compare across columns.
 
 A leading type requires at least one rating from each side of all nine types. Tied leaders stay tied. For a sole leader, the higher of its two neighbours suggests a possible wing. The report flags a close lead if changing just one existing rating by one or two steps within 1–5 could produce a tie for first or a different leader. Prompts about the motives behind close results are unscored.
 
-**Profile scale.** Full reports offer an optional display for comparing types within each column. Choose **Profile scale** above the table. The link stores the choice in `scale=profile` separately from the answers. Quick reports and links without this setting keep their usual scores. Printing and sharing preserve the selected view.
+**Earlier links.** New tests use version 3 links. Versions 1 and 2 retain their original Quick questions and order. Full uses the same order in every version. Expanding Quick to Full carries answers to the matching items. Older links ignore any saved scale setting and use the Profile scale. The displayed scores may change, but the same answers keep their raw means, rankings, ties, wing and close-lead result.
 
-For the mean quantile mark `m` in each column, Total and Strengths use the [earlier normal curves](lib/legacy.js). Friction uses `100 / (1 + exp(−(5.4 × m + 0.98)))`. Each curve is increasing and identical across the nine types. This display was calibrated against one example and has no population norms. Use the shared scale to compare across columns. Switching the display leaves the raw means, rankings, ties, wing and close-lead checks unchanged.
-
-**Earlier links.** Versions 1 and 2 keep the original 36 Quick item IDs in order and the three column curves `100 × Φ(slope × average(q) + offset)`. Resuming or editing keeps these rules. Expanding an older Quick test carries its answers to the matching Full items and keeps the original curves. Full questions and their order are unchanged. For the same completed Full answers, v3 preserves the type ranking and wing. An older Full report can open the same answers on the new scale. The old link still works.
-
-The scores reflect agreement with these statements. They give neither a percentile nor a probability of belonging to a type. Ninefold has no population norms or independent validation. [Research notes](RESEARCH.md) discuss the evidence and limitations.
+The curves were calibrated against one example. The scores reflect agreement with these statements. They give neither a percentile nor a probability of belonging to a type. Ninefold has no population norms or independent validation. [Research notes](RESEARCH.md) discuss the evidence and limitations.
 
 ## Comparing versions
 
-Run `node scripts/benchmark.mjs` to compare the two versions offline. The [nine synthetic profiles](scripts/synthetic-profiles.json) were generated by an AI model from shuffled statements without the key and reserved for this comparison. They were never used to select questions. Each row represents one fictional type in numerical order. The digits are ratings in Full order.
+Run `node scripts/benchmark.mjs` to compare the earlier and current Quick question sets offline. The [nine synthetic profiles](scripts/synthetic-profiles.json) were generated by an AI model from shuffled statements without the key and reserved for this comparison. They were never used to select questions. Each row represents one fictional type in numerical order. The digits are ratings in Full order.
 
 The script mixes each target with each of the other eight profiles 125 times. Every rating combines 65% target and 35% alternative, adds Gaussian noise with a standard deviation of 0.75, then rounds and clamps to 1–5. All four tests see the same underlying responses. The script counts a match only for a single correct leader and checks that Full preserves rankings, ties for first and wings.
 

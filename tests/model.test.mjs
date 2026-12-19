@@ -14,14 +14,14 @@ function answer(mode, rate, legacy = false) {
   for (const id of idsFor(state)) state.answers[id - 1] = rate(items[id - 1], id)
   return state
 }
-// Independent reference values from the standard normal CDF, for a type with
+// Independent reference values from the normal and logistic CDFs, for a type with
 // every item rated 1, 2, 3, 4 or 5 respectively. Columns are total, strength, friction.
 const expected = [
-  [0.000000063, 0, 0.011139038],
-  [0.261364220, 0.008480741, 12.257990605],
-  [30.118593533, 5.003675975, 72.231447227],
-  [96.000102177, 68.133861256, 99.040059707],
-  [99.999975560, 99.978947856, 99.999944521]
+  [0.000000063, 0, 0.262412956],
+  [0.261364220, 0.008480741, 13.566606060],
+  [30.118593533, 5.003675975, 72.710821634],
+  [96.000102177, 68.133861256, 97.836907069],
+  [99.999975560, 99.978947856, 99.962953404]
 ]
 const near = (actual, target) => {
   assert.ok(Number.isFinite(actual) && Math.abs(actual - target) < 0.0001,
@@ -106,12 +106,12 @@ for (const [mode, name, size] of [['q','Quick',36], ['f','Full',180]]) {
     }
   })
 
-  test(name + ' keeps the original scales for older links', () => {
+  test(name + ' uses the same profile scale on older and current links', () => {
     const metrics = ['total', 'strength', 'friction']
     let previous
     for (const rating of [1,2,3,4,5]) {
-      const state = answer(mode, () => rating, true)
-      const report = score(roundTrip(state))
+      const report = score(roundTrip(answer(mode, () => rating)))
+      assert.deepEqual(score(roundTrip(answer(mode, () => rating, true))), report)
       assert.ok(report.ready)
       assert.deepEqual(report.leaders, types)
       assert.equal(report.core, null)
@@ -128,15 +128,6 @@ for (const [mode, name, size] of [['q','Quick',36], ['f','Full',180]]) {
     }
   })
 
-  test(name + ' gives the same marks to all three measures on the current scale', () => {
-    for (const [i,mark] of [0,29.540405,50,70.459595,100].entries()) {
-      const result = score(roundTrip(answer(mode, () => i+1)))
-      for (const row of result.rows) {
-        for (const metric of ['total','strength','friction']) near(row[metric], mark)
-      }
-    }
-  })
-
   test(name + ' averages only the answered items, keeps raw means and never fills missing facets', () => {
     const state = answer(mode, item => item.side === 'strength' ? 1 : 5)
     const missing = ids.filter(id => items[id - 1].t === 2 && items[id - 1].side === 'strength')
@@ -149,13 +140,13 @@ for (const [mode, name, size] of [['q','Quick',36], ['f','Full',180]]) {
     assert.equal(row.n, row.max - 1)
     near(row.mean, (row.s + 5 * row.f) / row.n)
     near(row.strength, 0)
-    near(row.friction, 100)
-    near(row.total, 100 * row.f / row.n)
+    near(row.friction, expected[4][2])
+    near(row.total, mode === 'q' ? 90.816797346 : 40.951198146)
     for (const id of missing) state.answers[id - 1] = 0
     const oneSided = score(state)
     assert.equal(oneSided.rows[1].strength, null)
     assert.equal(oneSided.rows[1].strengthMean, null)
-    near(oneSided.rows[1].total, 100)
+    near(oneSided.rows[1].total, expected[4][0])
     assert.equal(oneSided.ready, false)
     assert.deepEqual(oneSided.leaders, [])
     assert.equal(oneSided.core, null)
@@ -176,9 +167,9 @@ for (const [mode, name, size] of [['q','Quick',36], ['f','Full',180]]) {
     }
     const result = score(roundTrip(state))
     for (const row of result.rows) assert.equal(row.mean, 3)
-    near(result.rows[0].total, 52.270202643)
-    near(result.rows[1].total, 52.270202643)
-    near(result.rows[2].total, 50)
+    near(result.rows[0].total, 39.399361355)
+    near(result.rows[1].total, 39.399361355)
+    near(result.rows[2].total, expected[2][0])
     assert.deepEqual(result.leaders, [1,2])
     assert.equal(result.core, null)
     assert.equal(result.wing, null)

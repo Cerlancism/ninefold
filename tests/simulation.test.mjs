@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { blank, idsFor, leadSensitivity, profileScores, score, types } from '../lib/model.js'
+import { blank, idsFor, leadSensitivity, score, types } from '../lib/model.js'
 import { items } from '../lib/questions.js'
 
 // Synthetic scoring checks only. Interleave the two facets within each type
@@ -63,13 +63,13 @@ for (const [mode, name] of [['q', 'Quick'], ['f', 'Full']]) {
     }, { steps: 1, rivals: [3] })
   })
 
-  for (const [rating, expected] of [[1, 0], [3, 50], [5, 100]]) {
+  for (const [rating, expected] of [[1,[0,0,0.26]], [3,[30.12,5,72.71]], [5,[100,99.98,99.96]]]) {
     test(`${name} maps uniform ratings of ${rating} to ${expected} for every type and facet`, () => {
       const result = simulate(mode, () => rating)
       assert.deepEqual(result.leaders, types)
       assert.equal(result.core, null)
       assert.equal(result.wing, null)
-      for (const row of result.rows) assert.deepEqual(metrics(row), [expected, expected, expected])
+      for (const row of result.rows) assert.deepEqual(metrics(row).map(v=>+v.toFixed(2)), expected)
     })
   }
 
@@ -133,10 +133,8 @@ test('profile curves preserve the order of every possible completed Full score',
         input.answers[index] = i<Math.abs(x) ? (x>0?5:1) :
           i<Math.abs(x)+Math.abs(y) ? (y>0?4:2) : 3
       })
-      const base=score(input)
-      const before=base.rows[0][column]
-      const scaled=profileScores(base)
-      assert.equal(base.rows[0][column],before)
+      const before=x*1281551565545+y*524400512708
+      const scaled=score(input)
       assert.equal(scaled.rows[1][column],null)
       assert.equal(scaled.ranked[0],scaled.rows[0])
       const after=scaled.rows[0][column]

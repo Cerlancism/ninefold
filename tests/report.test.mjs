@@ -70,7 +70,7 @@ test('partial and tied results show neither a winning portrait nor an assigned w
   assert.ok(types.every(t=>!tie.includes(profiles[t].practice)))
 })
 
-test('close leads show the competing motives and use the saved scoring method',()=>{
+test('close leads show competing motives without a scale selector on any link',()=>{
   for (const mode of ['q','f']) {
     for (const legacy of [true,false]) {
       const s=blank(mode)
@@ -81,47 +81,26 @@ test('close leads show the competing motives and use the saved scoring method',(
       const html=report(s)
       assert.match(html,/A close lead/)
       assert.match(html,/a single rating by one step/)
-      assert.equal(html.includes('earlier scales'),legacy)
-      assert.equal(html.includes('data-act="rescore"'),legacy&&mode==='f')
+      assert.match(html,/profile scale/)
+      assert.doesNotMatch(html,/data-act="(?:scale|rescore)"|Shared scale|earlier scales/i)
       for(const t of types)assert.equal(html.includes(profiles[t].decision),t<=2)
     }
   }
 })
 
-test('the Full profile scale changes the score table, gaps and summaries together',()=>{
-  const s=blank('f')
-  s.answers=items.map(item=>item.t===7?4:3)
-  const plain=report(s)
-  const scaled=report(s,'','name','profile')
-  assert.match(plain,/data-n="shared" aria-pressed="true"/)
-  assert.match(scaled,/data-n="profile" aria-pressed="true"/)
-  assert.match(plain,/70\.46<\/strong>/)
-  assert.match(scaled,/96\.00<\/strong>/)
-  assert.match(scaled,/30\.12<\/strong>/)
-  assert.match(scaled,/5\.00<small>3\.00\/5/)
-  assert.match(scaled,/72\.71<small>3\.00\/5/)
-  assert.match(scaled,/by 65\.88 points/)
-  assert.match(scaled,/68\.13 across 10 strength items/)
-  for(const html of [plain,scaled]){
-    assert.equal(html.match(/<table\b/g).length,1)
+test('the profile scale drives every table, score gap and summary',()=>{
+  for(const mode of ['q','f'])for(const legacy of [true,false]){
+    const s={...blank(mode),legacy}
+    for(const id of idsFor(s))s.answers[id-1]=items[id-1].t===7?4:3
+    const html=report(s)
+    assert.match(html,/96\.00<\/strong>/)
+    assert.match(html,/30\.12<\/strong>/)
+    assert.match(html,/5\.00<small>3\.00\/5/)
+    assert.match(html,/72\.71<small>3\.00\/5/)
+    assert.match(html,/by 65\.88 points/)
+    assert.match(html,/68\.13 across (2|10) strength items/)
     assert.ok(html.includes(profiles[7].practice))
+    assert.equal(html.match(/<table\b/g).length,1)
     assert.equal(html.match(/Share report/g).length,1)
-  }
-})
-
-test('the optional scale preserves gaps and close leads and ignores unsupported forms',()=>{
-  const s=blank('f')
-  const render=state=>report(state,'','name','profile')
-  s.answers[0]=4
-  assert.match(render(s),/Your partial profile/)
-  assert.match(render(s),/<td>—<\/td>/)
-  assert.doesNotMatch(render(s),/undefined|NaN|null/)
-  s.answers.fill(3)
-  assert.match(render(s),/A shared lead/)
-  s.answers[0]=4
-  assert.match(render(s),/A close lead/)
-  for(const unsupported of [blank('q'),{...s,legacy:true}]){
-    assert.equal(render(unsupported),report(unsupported))
-    assert.doesNotMatch(render(unsupported),/data-act="scale"/)
   }
 })

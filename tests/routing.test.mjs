@@ -133,37 +133,18 @@ test('new links need no preview parameter and restrictive legacy options survive
   }
 })
 
-test('the optional Full profile scale survives progress, review and report links without changing answers', ()=>{
-  const state = blank('f')
-  state.answers[0] = 4
-  for (const suffix of ['&q=7','&review=1','','&name=A%20%26%20B&preview=generic']) {
-    const original = (suffix.startsWith('&q=') ? '/' : '/report') + '?r=' + encode(state) + suffix
-    const route = parse(original)
-    assert.equal(route.scale, undefined)
-    assert.equal(routeUrl(route), original)
-    const scaled = {...route, scale:'profile'}
-    const link = routeUrl(scaled)
-    assert.match(link, /&scale=profile(?:&|$)/)
-    assert.equal(link.replace('&scale=profile',''), original)
-    assert.deepEqual(parse(link), scaled)
-    const {pathname, searchParams} = asUrl(link)
-    assert.deepEqual(readRoute(fromQuery(Object.fromEntries(searchParams)), pathname==='/report'), scaled)
-  }
-})
-
-test('unknown, duplicate, Quick and legacy scale options are discarded', ()=>{
-  for (const state of [blank('f'), blank('q'), {...blank('f'),legacy:true}, {...blank('q'),legacy:true}]) {
-    state.answers[idsFor(state)[0]-1] = 4
-    const r = encode(state)
-    const original = '/report?r=' + r
-    const route = parse(original)
-    const unsupported = state.legacy || state.mode==='q' ? 'profile' : 'unknown'
-    assert.equal(routeUrl({...route,scale:unsupported}), original)
-    for (const scale of [[unsupported], ['profile','profile'], ['profile','unknown']]) {
-      const link = original + '&scale=' + scale.join('&scale=')
-      assert.deepEqual(parse(link), route)
-      assert.deepEqual(readRoute(fromQuery({r, scale}), true), route)
-      assert.equal(routeUrl(parse(link)), original)
+test('old scale parameters are ignored and removed without changing answers or preview privacy', ()=>{
+  for(const state of [blank('q'),blank('f'),{...blank('q'),legacy:true},{...blank('f'),legacy:true}]) {
+    state.answers[idsFor(state)[0]-1]=4
+    for(const view of ['test','review','report']) {
+      const original=routeUrl({state,view,current:2,tester:'Sample',preview:'generic'})
+      for(const scale of ['profile','shared','profile&scale=unknown']) {
+        const url=asUrl(original+'&scale='+scale)
+        const restored=parse(url.href)
+        assert.deepEqual(restored,parse(original))
+        assert.equal(routeUrl(restored),original)
+        assert.deepEqual(readRoute(fromQuery(Object.fromEntries(url.searchParams)),view!=='test'),restored)
+      }
     }
   }
 })
